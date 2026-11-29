@@ -1,0 +1,1256 @@
+BLOCK 0 -> FAST/SLOW BRANCHES -> ANDERSON CANCELLER -> CONSUMING COUNTER -> ONE CONSUMING NEURON -> GLUTATHIONE
+Model: Puniya2021_TNM1055.xml; structure 151; single-membrane cell-free projection.
+Archive replay preview. GPR/genes are shown where available in the archive.
+Ranking: fewest combined reactions added by Block 0 and the GSH block, then shorter longest added block.
+Ranks apply to retained routes within the configured depth and search budgets.
+Direction policy: +1/-1 relative to model.S. Equations are printed in the selected direction.
+Legacy m_out is the neuron signal m_Nd_1. The glutathione endpoint is m_GSH.
+
+============================================================
+SEARCH COUNTS: FOUND VERSUS PRINTED
+============================================================
+Fast rails: 2066. Slow rails: 0. Equal-length S/F pairs: 0.
+Distinct complete motifs found: 0; complete motifs printed: 0.
+Three tied partial previews are printed below. Both interface blocks are present in each preview.
+
+RANK 1 | Block 0 reactions=5 | GSH reactions=5 | total added=10
+
+============================================================
+CANDIDATE 1 | PARTIAL PARENT, NOT A COMPLETE CIRCUIT
+============================================================
+Anderson structure=151; counter=2; single membrane.
+S/F control interfaces matched: 0.
+SIGNAL METABOLITE MAP
+  I        : coa[in] | Coenzyme A
+  m_Sd     : hdcea[in] | Hexadecenoate (N-C16:1)
+  m_Fd     : pyr[in] | Pyruvate
+  X_1      : 2m3ovcoa[in] | 2-Methyl-3-Oxo-Valeryl Coenzyme A
+  X_2      : crn[in] | L-Carnitine
+  W_1      : pcrn[in] | O-Propanoylcarnitine
+  m_I_mid_01: ppcoa[in] | Propanoyl Coenzyme A
+  m_F_feed : acac[in] | Acetoacetate
+  m_in     : methf[in] | 5,10-Methenyltetrahydrofolate
+  m_Ff     : mlthf[in] | 5,10-Methylenetetrahydrofolate
+  m_Fmid_01: dtmp[in] | Deoxythymidine-5'-Phosphate
+  m_Fmid_02: dtdp[in] | Deoxythymidine-5'-Diphosphate
+  m_Nin_1  : gdp[in] | Guanosine-5'-Diphosphate
+  m_Nf_1   : dgdp[in] | Deoxyguanosine-5'-Diphosphate
+  m_Nmid_1_01: ump[in] | Uridine-5'-Monophosphate
+  m_Nmid_1_02: uri[in] | Uridine
+  m_Nmid_1_03: r1p[in] | Alpha-D-Ribose 1-Phosphate
+  m_Nd_1   : r5p[in] | Alpha-D-Ribose 5-Phosphate
+  m_c      : gdp[in] | Guanosine-5'-Diphosphate
+  m_out    : r5p[in] | Alpha-D-Ribose 5-Phosphate
+  cAMP     : camp[in] | 3,5-Cyclic Adenosine Monophosphate
+  m_B0_01  : amp[in] | Adenosine Monophosphate
+  m_B0_02  : imp[in] | Inosine-5'-Monophosphate
+  m_B0_03  : fprica[in] | 5-Formamido-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide
+  m_B0_04  : 10fthf[in] | 10-Formyltetrahydrofolate
+  m_GSHmid_01: g3p[in] | Glyceraldehyde 3-Phosphate
+  m_GSHmid_02: f6p[in] | D-Fructose 6-Phosphate
+  m_GSHmid_03: glu_L[in] | L-Glutamate
+  m_GSHmid_04: glucys[in] | Gamma-L-Glutamyl-L-Cysteine
+  m_GSH    : gthrd[in] | Reduced Glutathione
+
+============================================================
+BLOCK 0: cAMP TO m_in
+============================================================
+  Connection status: diagnostic only.
+  Shared downstream noncurrency species outside m_in: amp[in]
+  Connector trace: camp[in] -> amp[in] -> imp[in] -> fprica[in] -> 10fthf[in] -> methf[in]
+  Module net equation: 3,5-Cyclic Adenosine Monophosphate (cAMP) [camp[in]] + 2 Water [h2o[in]] + Proton [h[in]] + 5,6,7,8-Tetrahydrofolate [thf[in]] -> 5-Amino-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide [aicar[in]] + 5,10-Methenyltetrahydrofolate (m_in) [methf[in]] + Ammonium [nh4[in]]
+  r_CAMP_DIAGNOSTIC_1 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_1
+  ID: PDE1
+  Name: 3', 5'-Cyclic-Nucleotide Phosphodiesterase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.1.4.17
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction PDE1
+  Equation: 3,5-Cyclic Adenosine Monophosphate (cAMP) [camp[in]] + Water [h2o[in]] -> Adenosine Monophosphate (m_B0_01) [amp[in]] + Proton [h[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_2 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_2
+  ID: AMPDA
+  Name: Adenosine Monophosphate Deaminase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.5.4.6
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction AMPDA
+  Equation: Adenosine Monophosphate (m_B0_01) [amp[in]] + Water [h2o[in]] + Proton [h[in]] -> Inosine-5'-Monophosphate (m_B0_02) [imp[in]] + Ammonium [nh4[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_3 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_3
+  ID: IMPC
+  Name: IMP Cyclohydrolase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.5.4.10
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction IMPC
+  Equation: Water [h2o[in]] + Inosine-5'-Monophosphate (m_B0_02) [imp[in]] -> 5-Formamido-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide (m_B0_03) [fprica[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_4 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_4
+  ID: AICART
+  Name: Phosphoribosylaminoimidazolecarboxamide Formyltransferase
+  Direction: -1 relative to model.S
+  Resolved EC: 2.1.2.3
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction AICART
+  Equation: 5-Formamido-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide (m_B0_03) [fprica[in]] + 5,6,7,8-Tetrahydrofolate [thf[in]] -> 10-Formyltetrahydrofolate (m_B0_04) [10fthf[in]] + 5-Amino-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide [aicar[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_5 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_5
+  ID: MTHFC
+  Name: Methenyltetrahydrofolate Cyclohydrolase
+  Direction: -1 relative to model.S
+  Resolved EC: 3.5.4.9
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction MTHFC
+  Equation: 10-Formyltetrahydrofolate (m_B0_04) [10fthf[in]] + Proton [h[in]] -> Water [h2o[in]] + 5,10-Methenyltetrahydrofolate (m_in) [methf[in]]
+  GPR: 
+  Resolved genes: 
+
+
+============================================================
+FAST AND SLOW BRANCHES
+============================================================
+  Saved fast rail 234; 5 reactions including the independent sink.
+r_Ff
+  ID: MTHFD
+  Name: Methylenetetrahydrofolate Dehydrogenase (NADP)
+  Direction: -1 relative to model.S
+  Resolved EC: 1.5.1.5
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction MTHFD
+  Equation: 5,10-Methenyltetrahydrofolate (m_in) [methf[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> 5,10-Methylenetetrahydrofolate (m_Ff) [mlthf[in]] + Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fmid_01
+  ID: TMDS
+  Name: Thymidylate Synthase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.1.45
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate [dump[in]] + 5,10-Methylenetetrahydrofolate (m_Ff) [mlthf[in]] -> 7,8-Dihydrofolate [dhf[in]] + Deoxythymidine-5'-Phosphate (m_Fmid_01) [dtmp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fmid_02
+  ID: DTMPK
+  Name: DTMP Kinase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.4.3.3
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction DTMPK
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxythymidine-5'-Phosphate (m_Fmid_01) [dtmp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxythymidine-5'-Diphosphate (m_Fmid_02) [dtdp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fd
+  ID: RE2954C
+  Name: Pyruvate Kinase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.1.40
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction RE2954C
+  Equation: Deoxythymidine-5'-Diphosphate (m_Fmid_02) [dtdp[in]] + Proton [h[in]] + Phosphoenolpyruvate [pep[in]] -> Deoxythymidine-5'-Triphosphate [dttp[in]] + Pyruvate (m_Fd) [pyr[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fr
+  ID: METTRANSc
+  Name: Methionine Transaminase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.1.1.3
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction METTRANSc
+  Equation: L-Methionine [met_L[in]] + Pyruvate (m_Fd) [pyr[in]] -> 4-Methyl-Thio-Oxo-Butyrate [4mtob[in]] + L-Alanine [ala_L[in]]
+  GPR: 
+  Resolved genes: 
+
+  Slow branch: UNASSIGNED in this candidate.
+
+============================================================
+ANDERSON CANCELLER: PRODUCTION CORE AND TWO REMOVAL TERMS
+============================================================
+
+============================================================
+EQ. BLOCK 1: I + X -> 2 I + W
+============================================================
+r_T_S
+  ID: r2514e
+  Name: Transport of Hexadecenoate (N-C16:1) via Carnitine Antiport
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.8.27
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction r2514e
+  Equation: L-Carnitine [crn[e]] + Hexadecenoate (N-C16:1) (m_Sd) [hdcea[in]] -> L-Carnitine (X_2) [crn[in]] + Hexadecenoate (N-C16:1) [hdcea[e]]
+  GPR: 
+  Resolved genes: 
+
+r_I_production_01
+  ID: 2M3OVCOAm
+  Name: Formation of 2-Methyl-3-Oxo-Valeryl Coa
+  Direction: -1 relative to model.S
+  Resolved EC: 2.3.1.9
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction 2M3OVCOAm
+  Equation: 2-Methyl-3-Oxo-Valeryl Coenzyme A (X_1) [2m3ovcoa[in]] + Coenzyme A (I) [coa[in]] -> 2 Propanoyl Coenzyme A (m_I_mid_01) [ppcoa[in]]
+  GPR: 
+  Resolved genes: 
+
+  Core flux multiplier per normalized turnover: 1
+r_I_production_02
+  ID: CSNAT2m
+  Name: Carnitine O-Aceyltransferase, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: 2.3.1.7
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction CSNAT2m
+  Equation: L-Carnitine (X_2) [crn[in]] + Propanoyl Coenzyme A (m_I_mid_01) [ppcoa[in]] -> Coenzyme A (I) [coa[in]] + O-Propanoylcarnitine (W_1) [pcrn[in]]
+  GPR: 
+  Resolved genes: 
+
+  Core flux multiplier per normalized turnover: 2
+  Actual I accounting: 1 consumed -> 2 produced across 2 reaction(s).
+
+============================================================
+EQ. BLOCK 2: F-LINKED I REMOVAL
+============================================================
+r_I_linear_removal
+  ID: r0321
+  Name: Acetoacetate:Coa Ligase (AMP-Forming)
+  Direction: +1 relative to model.S
+  Resolved EC: 6.2.1.16
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction r0321
+  Equation: Acetoacetate (m_F_feed) [acac[in]] + Adenosine Triphosphate [atp[in]] + Coenzyme A (I) [coa[in]] -> Acetoacetyl Coenzyme A [aacoa[in]] + Adenosine Monophosphate (m_B0_01) [amp[in]] + Diphosphate [ppi[in]]
+  GPR: 
+  Resolved genes: 
+
+r_T_F
+  ID: r2079
+  Name: Major Facilitator (Mfs) Tcdb:2.A.1.13.1
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Acetoacetate [acac[e]] + Pyruvate (m_Fd) [pyr[in]] -> Acetoacetate (m_F_feed) [acac[in]] + Pyruvate [pyr[e]]
+  GPR: (6566)
+  Resolved genes: 6566
+
+
+============================================================
+EQ. BLOCK 3: I PAIR LOSS
+============================================================
+r_I_quadratic_removal
+  ID: 3HPVSTETCOAhcm
+  Name: beta oxidation of 3-S-hydroxy-pravastatin-CoA to tatranor-CoA derivative in hepatocytes, mitochondria
+  Direction: +1 relative to model.S
+  Resolved EC: 4.2.1.17; 1.1.1.211; 2.3.1.16
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction 3HPVSTETCOAhcm
+  Equation: 3'-S-hydroxy-pravastatin-CoA [3hpvscoa[in]] + 2 Coenzyme A (I) [coa[in]] + 2 Flavin Adenine Dinucleotide Oxidized [fad[in]] + 2 Water [h2o[in]] + 2 Nicotinamide Adenine Dinucleotide [nad[in]] -> 3'-S-hydroxy-pravastatin-tetranor-CoA [3hpvstetcoa[in]] + 2 Acetyl Coenzyme A [accoa[in]] + 2 Flavin Adenine Dinucleotide Reduced [fadh2[in]] + 2 Proton [h[in]] + 2 Nicotinamide Adenine Dinucleotide - Reduced [nadh[in]] + Oxygen [o2[in]]
+  GPR: 
+  Resolved genes: 
+
+  I loss per primitive quadratic event: 2; exact formal 2I->I=0; quadratic kinetics unverified.
+
+============================================================
+COUNTER AND ONE CONSUMING NEURON
+============================================================
+  Saved counter 2 and neuron 70.
+r_c
+  ID: ITCOAL1m
+  Name: Itaconate- Coenzyme A Ligase (GDP-Forming), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 6.2.1.4
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction ITCOAL1m
+  Equation: Coenzyme A (I) [coa[in]] + Guanosine-5'-Triphosphate [gtp[in]] + Itaconic Acid [itacon[in]] -> Guanosine-5'-Diphosphate (m_Nin_1 / m_c) [gdp[in]] + Itaconyl Coenzyme A [itaccoa[in]] + Orthophosphate [pi[in]]
+  GPR: 
+  Resolved genes: 
+
+r_cr
+  ID: GK1
+  Name: Guanylate Kinase (GMP:ATP)
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Diphosphate [adp[in]] + Guanosine-5'-Diphosphate (m_Nin_1 / m_c) [gdp[in]] -> Adenosine Triphosphate [atp[in]] + Guanosine-5'-Monophosphate [gmp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nf_1
+  ID: RNDR2
+  Name: Ribonucleoside-Diphosphate Reductase (GDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction RNDR2
+  Equation: Guanosine-5'-Diphosphate (m_Nin_1 / m_c) [gdp[in]] + Reduced Thioredoxin [trdrd[in]] -> Deoxyguanosine-5'-Diphosphate (m_Nf_1) [dgdp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nmid_1_01
+  ID: UMPK7
+  Name: UMP Kinase (dGTP)
+  Direction: -1 relative to model.S
+  Resolved EC: 2.7.4.14
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction UMPK7
+  Equation: Deoxyguanosine-5'-Diphosphate (m_Nf_1) [dgdp[in]] + Uridine Diphosphate [udp[in]] -> Deoxyguanosine-5'-Triphosphate [dgtp[in]] + Uridine-5'-Monophosphate (m_Nmid_1_01) [ump[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nmid_1_02
+  ID: NTD2
+  Name: 5'-Nucleotidase (UMP)
+  Direction: +1 relative to model.S
+  Resolved EC: 3.1.3.5
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction NTD2
+  Equation: Water [h2o[in]] + Uridine-5'-Monophosphate (m_Nmid_1_01) [ump[in]] -> Orthophosphate [pi[in]] + Uridine (m_Nmid_1_02) [uri[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nmid_1_03
+  ID: PYNP2r
+  Name: Pyrimidine-Nucleoside Phosphorylase (Uracil)
+  Direction: +1 relative to model.S
+  Resolved EC: 2.4.2.2
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction PYNP2r
+  Equation: Orthophosphate [pi[in]] + Uridine (m_Nmid_1_02) [uri[in]] -> Alpha-D-Ribose 1-Phosphate (m_Nmid_1_03) [r1p[in]] + Uracil [ura[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nd_1
+  ID: PPM
+  Name: Phosphopentomutase
+  Direction: +1 relative to model.S
+  Resolved EC: 5.4.2.7
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction PPM
+  Equation: Alpha-D-Ribose 1-Phosphate (m_Nmid_1_03) [r1p[in]] -> Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nr_1
+  ID: RPI
+  Name: Ribose-5-Phosphate Isomerase
+  Direction: +1 relative to model.S
+  Resolved EC: 5.3.1.6
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction RPI
+  Equation: Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]] -> D-Ribulose 5-Phosphate [ru5p_D[in]]
+  GPR: 
+  Resolved genes: 
+
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
+============================================================
+  Connector trace: r5p[in] -> g3p[in] -> f6p[in] -> glu_L[in] -> glucys[in] -> gthrd[in]
+  Module net equation: 2 Adenosine Triphosphate [atp[in]] + L-Cysteine [cys_L[in]] + L-Glutamine [gln_L[in]] + Glycine [gly[in]] + Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]] + D-Xylulose 5-Phosphate [xu5p_D[in]] -> 2 Adenosine Diphosphate [adp[in]] + D-Erythrose 4-Phosphate [e4p[in]] + D-Glucosamine-6-Phosphate [gam6p[in]] + Reduced Glutathione (m_GSH) [gthrd[in]] + 2 Proton [h[in]] + 2 Orthophosphate [pi[in]]
+  r_GSH_01 module flux multiplier: 1
+r_GSH_01
+  ID: TKT1
+  Name: Transketolase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.2.1.1
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction TKT1
+  Equation: Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]] + D-Xylulose 5-Phosphate [xu5p_D[in]] -> Glyceraldehyde 3-Phosphate (m_GSHmid_01) [g3p[in]] + Sedoheptulose 7-Phosphate [s7p[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_02 module flux multiplier: 1
+r_GSH_02
+  ID: TALA
+  Name: Transaldolase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.2.1.2
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction TALA
+  Equation: Glyceraldehyde 3-Phosphate (m_GSHmid_01) [g3p[in]] + Sedoheptulose 7-Phosphate [s7p[in]] -> D-Erythrose 4-Phosphate [e4p[in]] + D-Fructose 6-Phosphate (m_GSHmid_02) [f6p[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_03 module flux multiplier: 1
+r_GSH_03
+  ID: GF6PTA
+  Name: Glutamine-Fructose-6-Phosphate Transaminase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.6.1.16
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction GF6PTA
+  Equation: D-Fructose 6-Phosphate (m_GSHmid_02) [f6p[in]] + L-Glutamine [gln_L[in]] -> D-Glucosamine-6-Phosphate [gam6p[in]] + L-Glutamate (m_GSHmid_03) [glu_L[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_04 module flux multiplier: 1
+r_GSH_04
+  ID: GLUCYS
+  Name: Gamma-Glutamylcysteine Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: 6.3.2.2
+  EC annotation source: IUBMB reaction matched to model stoichiometry
+  EC annotation reference: https://iubmb.qmul.ac.uk/enzyme/EC6/3/2/2.html
+  Equation: Adenosine Triphosphate [atp[in]] + L-Cysteine [cys_L[in]] + L-Glutamate (m_GSHmid_03) [glu_L[in]] -> Adenosine Diphosphate [adp[in]] + Gamma-L-Glutamyl-L-Cysteine (m_GSHmid_04) [glucys[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_05 module flux multiplier: 1
+r_GSH_05
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: 6.3.2.3
+  EC annotation source: IUBMB reaction matched to model stoichiometry
+  EC annotation reference: https://iubmb.qmul.ac.uk/enzyme/EC6/3/2/3.html
+  Equation: Adenosine Triphosphate [atp[in]] + Gamma-L-Glutamyl-L-Cysteine (m_GSHmid_04) [glucys[in]] + Glycine [gly[in]] -> Adenosine Diphosphate [adp[in]] + Reduced Glutathione (m_GSH) [gthrd[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: 
+  Resolved genes: 
+
+STATUS: partial structural rate-lookup record. Both connectors are printed. Kinetic constants remain unverified.
+
+RANK 2 | Block 0 reactions=5 | GSH reactions=5 | total added=10
+
+============================================================
+CANDIDATE 2 | PARTIAL PARENT, NOT A COMPLETE CIRCUIT
+============================================================
+Anderson structure=151; counter=2; single membrane.
+S/F control interfaces matched: 0.
+SIGNAL METABOLITE MAP
+  I        : coa[in] | Coenzyme A
+  m_Sd     : hdcea[in] | Hexadecenoate (N-C16:1)
+  m_Fd     : pyr[in] | Pyruvate
+  X_1      : 2m3ovcoa[in] | 2-Methyl-3-Oxo-Valeryl Coenzyme A
+  X_2      : crn[in] | L-Carnitine
+  W_1      : pcrn[in] | O-Propanoylcarnitine
+  m_I_mid_01: ppcoa[in] | Propanoyl Coenzyme A
+  m_F_feed : acac[in] | Acetoacetate
+  m_in     : methf[in] | 5,10-Methenyltetrahydrofolate
+  m_Ff     : mlthf[in] | 5,10-Methylenetetrahydrofolate
+  m_Fmid_01: dtmp[in] | Deoxythymidine-5'-Phosphate
+  m_Fmid_02: dtdp[in] | Deoxythymidine-5'-Diphosphate
+  m_Nin_1  : gdp[in] | Guanosine-5'-Diphosphate
+  m_Nf_1   : dgdp[in] | Deoxyguanosine-5'-Diphosphate
+  m_Nmid_1_01: ump[in] | Uridine-5'-Monophosphate
+  m_Nmid_1_02: uri[in] | Uridine
+  m_Nmid_1_03: r1p[in] | Alpha-D-Ribose 1-Phosphate
+  m_Nd_1   : r5p[in] | Alpha-D-Ribose 5-Phosphate
+  m_c      : gdp[in] | Guanosine-5'-Diphosphate
+  m_out    : r5p[in] | Alpha-D-Ribose 5-Phosphate
+  cAMP     : camp[in] | 3,5-Cyclic Adenosine Monophosphate
+  m_B0_01  : amp[in] | Adenosine Monophosphate
+  m_B0_02  : imp[in] | Inosine-5'-Monophosphate
+  m_B0_03  : fprica[in] | 5-Formamido-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide
+  m_B0_04  : 10fthf[in] | 10-Formyltetrahydrofolate
+  m_GSHmid_01: g3p[in] | Glyceraldehyde 3-Phosphate
+  m_GSHmid_02: f6p[in] | D-Fructose 6-Phosphate
+  m_GSHmid_03: glu_L[in] | L-Glutamate
+  m_GSHmid_04: glucys[in] | Gamma-L-Glutamyl-L-Cysteine
+  m_GSH    : gthrd[in] | Reduced Glutathione
+
+============================================================
+BLOCK 0: cAMP TO m_in
+============================================================
+  Connection status: diagnostic only.
+  Shared downstream noncurrency species outside m_in: amp[in]
+  Connector trace: camp[in] -> amp[in] -> imp[in] -> fprica[in] -> 10fthf[in] -> methf[in]
+  Module net equation: 3,5-Cyclic Adenosine Monophosphate (cAMP) [camp[in]] + 2 Water [h2o[in]] + Proton [h[in]] + 5,6,7,8-Tetrahydrofolate [thf[in]] -> 5-Amino-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide [aicar[in]] + 5,10-Methenyltetrahydrofolate (m_in) [methf[in]] + Ammonium [nh4[in]]
+  r_CAMP_DIAGNOSTIC_1 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_1
+  ID: PDE1
+  Name: 3', 5'-Cyclic-Nucleotide Phosphodiesterase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.1.4.17
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction PDE1
+  Equation: 3,5-Cyclic Adenosine Monophosphate (cAMP) [camp[in]] + Water [h2o[in]] -> Adenosine Monophosphate (m_B0_01) [amp[in]] + Proton [h[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_2 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_2
+  ID: AMPDA
+  Name: Adenosine Monophosphate Deaminase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.5.4.6
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction AMPDA
+  Equation: Adenosine Monophosphate (m_B0_01) [amp[in]] + Water [h2o[in]] + Proton [h[in]] -> Inosine-5'-Monophosphate (m_B0_02) [imp[in]] + Ammonium [nh4[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_3 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_3
+  ID: IMPC
+  Name: IMP Cyclohydrolase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.5.4.10
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction IMPC
+  Equation: Water [h2o[in]] + Inosine-5'-Monophosphate (m_B0_02) [imp[in]] -> 5-Formamido-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide (m_B0_03) [fprica[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_4 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_4
+  ID: AICART
+  Name: Phosphoribosylaminoimidazolecarboxamide Formyltransferase
+  Direction: -1 relative to model.S
+  Resolved EC: 2.1.2.3
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction AICART
+  Equation: 5-Formamido-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide (m_B0_03) [fprica[in]] + 5,6,7,8-Tetrahydrofolate [thf[in]] -> 10-Formyltetrahydrofolate (m_B0_04) [10fthf[in]] + 5-Amino-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide [aicar[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_5 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_5
+  ID: MTHFC
+  Name: Methenyltetrahydrofolate Cyclohydrolase
+  Direction: -1 relative to model.S
+  Resolved EC: 3.5.4.9
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction MTHFC
+  Equation: 10-Formyltetrahydrofolate (m_B0_04) [10fthf[in]] + Proton [h[in]] -> Water [h2o[in]] + 5,10-Methenyltetrahydrofolate (m_in) [methf[in]]
+  GPR: 
+  Resolved genes: 
+
+
+============================================================
+FAST AND SLOW BRANCHES
+============================================================
+  Saved fast rail 234; 5 reactions including the independent sink.
+r_Ff
+  ID: MTHFD
+  Name: Methylenetetrahydrofolate Dehydrogenase (NADP)
+  Direction: -1 relative to model.S
+  Resolved EC: 1.5.1.5
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction MTHFD
+  Equation: 5,10-Methenyltetrahydrofolate (m_in) [methf[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> 5,10-Methylenetetrahydrofolate (m_Ff) [mlthf[in]] + Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fmid_01
+  ID: TMDS
+  Name: Thymidylate Synthase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.1.45
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate [dump[in]] + 5,10-Methylenetetrahydrofolate (m_Ff) [mlthf[in]] -> 7,8-Dihydrofolate [dhf[in]] + Deoxythymidine-5'-Phosphate (m_Fmid_01) [dtmp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fmid_02
+  ID: DTMPK
+  Name: DTMP Kinase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.4.3.3
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction DTMPK
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxythymidine-5'-Phosphate (m_Fmid_01) [dtmp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxythymidine-5'-Diphosphate (m_Fmid_02) [dtdp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fd
+  ID: RE2954C
+  Name: Pyruvate Kinase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.1.40
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction RE2954C
+  Equation: Deoxythymidine-5'-Diphosphate (m_Fmid_02) [dtdp[in]] + Proton [h[in]] + Phosphoenolpyruvate [pep[in]] -> Deoxythymidine-5'-Triphosphate [dttp[in]] + Pyruvate (m_Fd) [pyr[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fr
+  ID: METTRANSc
+  Name: Methionine Transaminase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.1.1.3
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction METTRANSc
+  Equation: L-Methionine [met_L[in]] + Pyruvate (m_Fd) [pyr[in]] -> 4-Methyl-Thio-Oxo-Butyrate [4mtob[in]] + L-Alanine [ala_L[in]]
+  GPR: 
+  Resolved genes: 
+
+  Slow branch: UNASSIGNED in this candidate.
+
+============================================================
+ANDERSON CANCELLER: PRODUCTION CORE AND TWO REMOVAL TERMS
+============================================================
+
+============================================================
+EQ. BLOCK 1: I + X -> 2 I + W
+============================================================
+r_T_S
+  ID: r2514e
+  Name: Transport of Hexadecenoate (N-C16:1) via Carnitine Antiport
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.8.27
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction r2514e
+  Equation: L-Carnitine [crn[e]] + Hexadecenoate (N-C16:1) (m_Sd) [hdcea[in]] -> L-Carnitine (X_2) [crn[in]] + Hexadecenoate (N-C16:1) [hdcea[e]]
+  GPR: 
+  Resolved genes: 
+
+r_I_production_01
+  ID: 2M3OVCOAm
+  Name: Formation of 2-Methyl-3-Oxo-Valeryl Coa
+  Direction: -1 relative to model.S
+  Resolved EC: 2.3.1.9
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction 2M3OVCOAm
+  Equation: 2-Methyl-3-Oxo-Valeryl Coenzyme A (X_1) [2m3ovcoa[in]] + Coenzyme A (I) [coa[in]] -> 2 Propanoyl Coenzyme A (m_I_mid_01) [ppcoa[in]]
+  GPR: 
+  Resolved genes: 
+
+  Core flux multiplier per normalized turnover: 1
+r_I_production_02
+  ID: CSNAT2m
+  Name: Carnitine O-Aceyltransferase, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: 2.3.1.7
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction CSNAT2m
+  Equation: L-Carnitine (X_2) [crn[in]] + Propanoyl Coenzyme A (m_I_mid_01) [ppcoa[in]] -> Coenzyme A (I) [coa[in]] + O-Propanoylcarnitine (W_1) [pcrn[in]]
+  GPR: 
+  Resolved genes: 
+
+  Core flux multiplier per normalized turnover: 2
+  Actual I accounting: 1 consumed -> 2 produced across 2 reaction(s).
+
+============================================================
+EQ. BLOCK 2: F-LINKED I REMOVAL
+============================================================
+r_I_linear_removal
+  ID: r0321
+  Name: Acetoacetate:Coa Ligase (AMP-Forming)
+  Direction: +1 relative to model.S
+  Resolved EC: 6.2.1.16
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction r0321
+  Equation: Acetoacetate (m_F_feed) [acac[in]] + Adenosine Triphosphate [atp[in]] + Coenzyme A (I) [coa[in]] -> Acetoacetyl Coenzyme A [aacoa[in]] + Adenosine Monophosphate (m_B0_01) [amp[in]] + Diphosphate [ppi[in]]
+  GPR: 
+  Resolved genes: 
+
+r_T_F
+  ID: r2079
+  Name: Major Facilitator (Mfs) Tcdb:2.A.1.13.1
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Acetoacetate [acac[e]] + Pyruvate (m_Fd) [pyr[in]] -> Acetoacetate (m_F_feed) [acac[in]] + Pyruvate [pyr[e]]
+  GPR: (6566)
+  Resolved genes: 6566
+
+
+============================================================
+EQ. BLOCK 3: I PAIR LOSS
+============================================================
+r_I_quadratic_removal
+  ID: 3HPVSTETCOAhcm
+  Name: beta oxidation of 3-S-hydroxy-pravastatin-CoA to tatranor-CoA derivative in hepatocytes, mitochondria
+  Direction: +1 relative to model.S
+  Resolved EC: 4.2.1.17; 1.1.1.211; 2.3.1.16
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction 3HPVSTETCOAhcm
+  Equation: 3'-S-hydroxy-pravastatin-CoA [3hpvscoa[in]] + 2 Coenzyme A (I) [coa[in]] + 2 Flavin Adenine Dinucleotide Oxidized [fad[in]] + 2 Water [h2o[in]] + 2 Nicotinamide Adenine Dinucleotide [nad[in]] -> 3'-S-hydroxy-pravastatin-tetranor-CoA [3hpvstetcoa[in]] + 2 Acetyl Coenzyme A [accoa[in]] + 2 Flavin Adenine Dinucleotide Reduced [fadh2[in]] + 2 Proton [h[in]] + 2 Nicotinamide Adenine Dinucleotide - Reduced [nadh[in]] + Oxygen [o2[in]]
+  GPR: 
+  Resolved genes: 
+
+  I loss per primitive quadratic event: 2; exact formal 2I->I=0; quadratic kinetics unverified.
+
+============================================================
+COUNTER AND ONE CONSUMING NEURON
+============================================================
+  Saved counter 2 and neuron 85.
+r_c
+  ID: ITCOAL1m
+  Name: Itaconate- Coenzyme A Ligase (GDP-Forming), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 6.2.1.4
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction ITCOAL1m
+  Equation: Coenzyme A (I) [coa[in]] + Guanosine-5'-Triphosphate [gtp[in]] + Itaconic Acid [itacon[in]] -> Guanosine-5'-Diphosphate (m_Nin_1 / m_c) [gdp[in]] + Itaconyl Coenzyme A [itaccoa[in]] + Orthophosphate [pi[in]]
+  GPR: 
+  Resolved genes: 
+
+r_cr
+  ID: GK1
+  Name: Guanylate Kinase (GMP:ATP)
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Diphosphate [adp[in]] + Guanosine-5'-Diphosphate (m_Nin_1 / m_c) [gdp[in]] -> Adenosine Triphosphate [atp[in]] + Guanosine-5'-Monophosphate [gmp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nf_1
+  ID: RNDR2
+  Name: Ribonucleoside-Diphosphate Reductase (GDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction RNDR2
+  Equation: Guanosine-5'-Diphosphate (m_Nin_1 / m_c) [gdp[in]] + Reduced Thioredoxin [trdrd[in]] -> Deoxyguanosine-5'-Diphosphate (m_Nf_1) [dgdp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nmid_1_01
+  ID: UMPK7
+  Name: UMP Kinase (dGTP)
+  Direction: -1 relative to model.S
+  Resolved EC: 2.7.4.14
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction UMPK7
+  Equation: Deoxyguanosine-5'-Diphosphate (m_Nf_1) [dgdp[in]] + Uridine Diphosphate [udp[in]] -> Deoxyguanosine-5'-Triphosphate [dgtp[in]] + Uridine-5'-Monophosphate (m_Nmid_1_01) [ump[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nmid_1_02
+  ID: r1156
+  Name: DUTP:Uridine 5-Phosphotransferase
+  Direction: -1 relative to model.S
+  Resolved EC: 2.7.1.48
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction r1156
+  Equation: Deoxyuridine-5'-Diphosphate [dudp[in]] + Proton [h[in]] + Uridine-5'-Monophosphate (m_Nmid_1_01) [ump[in]] -> Deoxyuridine-5'-Triphosphate [dutp[in]] + Uridine (m_Nmid_1_02) [uri[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nmid_1_03
+  ID: PYNP2r
+  Name: Pyrimidine-Nucleoside Phosphorylase (Uracil)
+  Direction: +1 relative to model.S
+  Resolved EC: 2.4.2.2
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction PYNP2r
+  Equation: Orthophosphate [pi[in]] + Uridine (m_Nmid_1_02) [uri[in]] -> Alpha-D-Ribose 1-Phosphate (m_Nmid_1_03) [r1p[in]] + Uracil [ura[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nd_1
+  ID: PPM
+  Name: Phosphopentomutase
+  Direction: +1 relative to model.S
+  Resolved EC: 5.4.2.7
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction PPM
+  Equation: Alpha-D-Ribose 1-Phosphate (m_Nmid_1_03) [r1p[in]] -> Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nr_1
+  ID: RPI
+  Name: Ribose-5-Phosphate Isomerase
+  Direction: +1 relative to model.S
+  Resolved EC: 5.3.1.6
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction RPI
+  Equation: Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]] -> D-Ribulose 5-Phosphate [ru5p_D[in]]
+  GPR: 
+  Resolved genes: 
+
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
+============================================================
+  Connector trace: r5p[in] -> g3p[in] -> f6p[in] -> glu_L[in] -> glucys[in] -> gthrd[in]
+  Module net equation: 2 Adenosine Triphosphate [atp[in]] + L-Cysteine [cys_L[in]] + L-Glutamine [gln_L[in]] + Glycine [gly[in]] + Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]] + D-Xylulose 5-Phosphate [xu5p_D[in]] -> 2 Adenosine Diphosphate [adp[in]] + D-Erythrose 4-Phosphate [e4p[in]] + D-Glucosamine-6-Phosphate [gam6p[in]] + Reduced Glutathione (m_GSH) [gthrd[in]] + 2 Proton [h[in]] + 2 Orthophosphate [pi[in]]
+  r_GSH_01 module flux multiplier: 1
+r_GSH_01
+  ID: TKT1
+  Name: Transketolase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.2.1.1
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction TKT1
+  Equation: Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]] + D-Xylulose 5-Phosphate [xu5p_D[in]] -> Glyceraldehyde 3-Phosphate (m_GSHmid_01) [g3p[in]] + Sedoheptulose 7-Phosphate [s7p[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_02 module flux multiplier: 1
+r_GSH_02
+  ID: TALA
+  Name: Transaldolase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.2.1.2
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction TALA
+  Equation: Glyceraldehyde 3-Phosphate (m_GSHmid_01) [g3p[in]] + Sedoheptulose 7-Phosphate [s7p[in]] -> D-Erythrose 4-Phosphate [e4p[in]] + D-Fructose 6-Phosphate (m_GSHmid_02) [f6p[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_03 module flux multiplier: 1
+r_GSH_03
+  ID: GF6PTA
+  Name: Glutamine-Fructose-6-Phosphate Transaminase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.6.1.16
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction GF6PTA
+  Equation: D-Fructose 6-Phosphate (m_GSHmid_02) [f6p[in]] + L-Glutamine [gln_L[in]] -> D-Glucosamine-6-Phosphate [gam6p[in]] + L-Glutamate (m_GSHmid_03) [glu_L[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_04 module flux multiplier: 1
+r_GSH_04
+  ID: GLUCYS
+  Name: Gamma-Glutamylcysteine Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: 6.3.2.2
+  EC annotation source: IUBMB reaction matched to model stoichiometry
+  EC annotation reference: https://iubmb.qmul.ac.uk/enzyme/EC6/3/2/2.html
+  Equation: Adenosine Triphosphate [atp[in]] + L-Cysteine [cys_L[in]] + L-Glutamate (m_GSHmid_03) [glu_L[in]] -> Adenosine Diphosphate [adp[in]] + Gamma-L-Glutamyl-L-Cysteine (m_GSHmid_04) [glucys[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_05 module flux multiplier: 1
+r_GSH_05
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: 6.3.2.3
+  EC annotation source: IUBMB reaction matched to model stoichiometry
+  EC annotation reference: https://iubmb.qmul.ac.uk/enzyme/EC6/3/2/3.html
+  Equation: Adenosine Triphosphate [atp[in]] + Gamma-L-Glutamyl-L-Cysteine (m_GSHmid_04) [glucys[in]] + Glycine [gly[in]] -> Adenosine Diphosphate [adp[in]] + Reduced Glutathione (m_GSH) [gthrd[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: 
+  Resolved genes: 
+
+STATUS: partial structural rate-lookup record. Both connectors are printed. Kinetic constants remain unverified.
+
+RANK 3 | Block 0 reactions=5 | GSH reactions=5 | total added=10
+
+============================================================
+CANDIDATE 3 | PARTIAL PARENT, NOT A COMPLETE CIRCUIT
+============================================================
+Anderson structure=151; counter=7; single membrane.
+S/F control interfaces matched: 0.
+SIGNAL METABOLITE MAP
+  I        : coa[in] | Coenzyme A
+  m_Sd     : hdcea[in] | Hexadecenoate (N-C16:1)
+  m_Fd     : pyr[in] | Pyruvate
+  X_1      : 2m3ovcoa[in] | 2-Methyl-3-Oxo-Valeryl Coenzyme A
+  X_2      : crn[in] | L-Carnitine
+  W_1      : pcrn[in] | O-Propanoylcarnitine
+  m_I_mid_01: ppcoa[in] | Propanoyl Coenzyme A
+  m_F_feed : acac[in] | Acetoacetate
+  m_in     : methf[in] | 5,10-Methenyltetrahydrofolate
+  m_Ff     : mlthf[in] | 5,10-Methylenetetrahydrofolate
+  m_Fmid_01: dtmp[in] | Deoxythymidine-5'-Phosphate
+  m_Fmid_02: dtdp[in] | Deoxythymidine-5'-Diphosphate
+  m_Nin_1  : gdp[in] | Guanosine-5'-Diphosphate
+  m_Nf_1   : dgdp[in] | Deoxyguanosine-5'-Diphosphate
+  m_Nmid_1_01: ump[in] | Uridine-5'-Monophosphate
+  m_Nmid_1_02: uri[in] | Uridine
+  m_Nmid_1_03: r1p[in] | Alpha-D-Ribose 1-Phosphate
+  m_Nd_1   : r5p[in] | Alpha-D-Ribose 5-Phosphate
+  m_c      : gdp[in] | Guanosine-5'-Diphosphate
+  m_out    : r5p[in] | Alpha-D-Ribose 5-Phosphate
+  cAMP     : camp[in] | 3,5-Cyclic Adenosine Monophosphate
+  m_B0_01  : amp[in] | Adenosine Monophosphate
+  m_B0_02  : imp[in] | Inosine-5'-Monophosphate
+  m_B0_03  : fprica[in] | 5-Formamido-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide
+  m_B0_04  : 10fthf[in] | 10-Formyltetrahydrofolate
+  m_GSHmid_01: g3p[in] | Glyceraldehyde 3-Phosphate
+  m_GSHmid_02: f6p[in] | D-Fructose 6-Phosphate
+  m_GSHmid_03: glu_L[in] | L-Glutamate
+  m_GSHmid_04: glucys[in] | Gamma-L-Glutamyl-L-Cysteine
+  m_GSH    : gthrd[in] | Reduced Glutathione
+
+============================================================
+BLOCK 0: cAMP TO m_in
+============================================================
+  Connection status: diagnostic only.
+  Shared downstream noncurrency species outside m_in: amp[in]
+  Connector trace: camp[in] -> amp[in] -> imp[in] -> fprica[in] -> 10fthf[in] -> methf[in]
+  Module net equation: 3,5-Cyclic Adenosine Monophosphate (cAMP) [camp[in]] + 2 Water [h2o[in]] + Proton [h[in]] + 5,6,7,8-Tetrahydrofolate [thf[in]] -> 5-Amino-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide [aicar[in]] + 5,10-Methenyltetrahydrofolate (m_in) [methf[in]] + Ammonium [nh4[in]]
+  r_CAMP_DIAGNOSTIC_1 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_1
+  ID: PDE1
+  Name: 3', 5'-Cyclic-Nucleotide Phosphodiesterase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.1.4.17
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction PDE1
+  Equation: 3,5-Cyclic Adenosine Monophosphate (cAMP) [camp[in]] + Water [h2o[in]] -> Adenosine Monophosphate (m_B0_01) [amp[in]] + Proton [h[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_2 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_2
+  ID: AMPDA
+  Name: Adenosine Monophosphate Deaminase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.5.4.6
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction AMPDA
+  Equation: Adenosine Monophosphate (m_B0_01) [amp[in]] + Water [h2o[in]] + Proton [h[in]] -> Inosine-5'-Monophosphate (m_B0_02) [imp[in]] + Ammonium [nh4[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_3 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_3
+  ID: IMPC
+  Name: IMP Cyclohydrolase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.5.4.10
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction IMPC
+  Equation: Water [h2o[in]] + Inosine-5'-Monophosphate (m_B0_02) [imp[in]] -> 5-Formamido-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide (m_B0_03) [fprica[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_4 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_4
+  ID: AICART
+  Name: Phosphoribosylaminoimidazolecarboxamide Formyltransferase
+  Direction: -1 relative to model.S
+  Resolved EC: 2.1.2.3
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction AICART
+  Equation: 5-Formamido-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide (m_B0_03) [fprica[in]] + 5,6,7,8-Tetrahydrofolate [thf[in]] -> 10-Formyltetrahydrofolate (m_B0_04) [10fthf[in]] + 5-Amino-1-(5-Phospho-D-Ribosyl)Imidazole-4-Carboxamide [aicar[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_CAMP_DIAGNOSTIC_5 module flux multiplier: 1
+r_CAMP_DIAGNOSTIC_5
+  ID: MTHFC
+  Name: Methenyltetrahydrofolate Cyclohydrolase
+  Direction: -1 relative to model.S
+  Resolved EC: 3.5.4.9
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction MTHFC
+  Equation: 10-Formyltetrahydrofolate (m_B0_04) [10fthf[in]] + Proton [h[in]] -> Water [h2o[in]] + 5,10-Methenyltetrahydrofolate (m_in) [methf[in]]
+  GPR: 
+  Resolved genes: 
+
+
+============================================================
+FAST AND SLOW BRANCHES
+============================================================
+  Saved fast rail 234; 5 reactions including the independent sink.
+r_Ff
+  ID: MTHFD
+  Name: Methylenetetrahydrofolate Dehydrogenase (NADP)
+  Direction: -1 relative to model.S
+  Resolved EC: 1.5.1.5
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction MTHFD
+  Equation: 5,10-Methenyltetrahydrofolate (m_in) [methf[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> 5,10-Methylenetetrahydrofolate (m_Ff) [mlthf[in]] + Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fmid_01
+  ID: TMDS
+  Name: Thymidylate Synthase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.1.45
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate [dump[in]] + 5,10-Methylenetetrahydrofolate (m_Ff) [mlthf[in]] -> 7,8-Dihydrofolate [dhf[in]] + Deoxythymidine-5'-Phosphate (m_Fmid_01) [dtmp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fmid_02
+  ID: DTMPK
+  Name: DTMP Kinase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.4.3.3
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction DTMPK
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxythymidine-5'-Phosphate (m_Fmid_01) [dtmp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxythymidine-5'-Diphosphate (m_Fmid_02) [dtdp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fd
+  ID: RE2954C
+  Name: Pyruvate Kinase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.1.40
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction RE2954C
+  Equation: Deoxythymidine-5'-Diphosphate (m_Fmid_02) [dtdp[in]] + Proton [h[in]] + Phosphoenolpyruvate [pep[in]] -> Deoxythymidine-5'-Triphosphate [dttp[in]] + Pyruvate (m_Fd) [pyr[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Fr
+  ID: METTRANSc
+  Name: Methionine Transaminase
+  Direction: +1 relative to model.S
+  Resolved EC: 3.1.1.3
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction METTRANSc
+  Equation: L-Methionine [met_L[in]] + Pyruvate (m_Fd) [pyr[in]] -> 4-Methyl-Thio-Oxo-Butyrate [4mtob[in]] + L-Alanine [ala_L[in]]
+  GPR: 
+  Resolved genes: 
+
+  Slow branch: UNASSIGNED in this candidate.
+
+============================================================
+ANDERSON CANCELLER: PRODUCTION CORE AND TWO REMOVAL TERMS
+============================================================
+
+============================================================
+EQ. BLOCK 1: I + X -> 2 I + W
+============================================================
+r_T_S
+  ID: r2514e
+  Name: Transport of Hexadecenoate (N-C16:1) via Carnitine Antiport
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.8.27
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction r2514e
+  Equation: L-Carnitine [crn[e]] + Hexadecenoate (N-C16:1) (m_Sd) [hdcea[in]] -> L-Carnitine (X_2) [crn[in]] + Hexadecenoate (N-C16:1) [hdcea[e]]
+  GPR: 
+  Resolved genes: 
+
+r_I_production_01
+  ID: 2M3OVCOAm
+  Name: Formation of 2-Methyl-3-Oxo-Valeryl Coa
+  Direction: -1 relative to model.S
+  Resolved EC: 2.3.1.9
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction 2M3OVCOAm
+  Equation: 2-Methyl-3-Oxo-Valeryl Coenzyme A (X_1) [2m3ovcoa[in]] + Coenzyme A (I) [coa[in]] -> 2 Propanoyl Coenzyme A (m_I_mid_01) [ppcoa[in]]
+  GPR: 
+  Resolved genes: 
+
+  Core flux multiplier per normalized turnover: 1
+r_I_production_02
+  ID: CSNAT2m
+  Name: Carnitine O-Aceyltransferase, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: 2.3.1.7
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction CSNAT2m
+  Equation: L-Carnitine (X_2) [crn[in]] + Propanoyl Coenzyme A (m_I_mid_01) [ppcoa[in]] -> Coenzyme A (I) [coa[in]] + O-Propanoylcarnitine (W_1) [pcrn[in]]
+  GPR: 
+  Resolved genes: 
+
+  Core flux multiplier per normalized turnover: 2
+  Actual I accounting: 1 consumed -> 2 produced across 2 reaction(s).
+
+============================================================
+EQ. BLOCK 2: F-LINKED I REMOVAL
+============================================================
+r_I_linear_removal
+  ID: r0321
+  Name: Acetoacetate:Coa Ligase (AMP-Forming)
+  Direction: +1 relative to model.S
+  Resolved EC: 6.2.1.16
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction r0321
+  Equation: Acetoacetate (m_F_feed) [acac[in]] + Adenosine Triphosphate [atp[in]] + Coenzyme A (I) [coa[in]] -> Acetoacetyl Coenzyme A [aacoa[in]] + Adenosine Monophosphate (m_B0_01) [amp[in]] + Diphosphate [ppi[in]]
+  GPR: 
+  Resolved genes: 
+
+r_T_F
+  ID: r2079
+  Name: Major Facilitator (Mfs) Tcdb:2.A.1.13.1
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Acetoacetate [acac[e]] + Pyruvate (m_Fd) [pyr[in]] -> Acetoacetate (m_F_feed) [acac[in]] + Pyruvate [pyr[e]]
+  GPR: (6566)
+  Resolved genes: 6566
+
+
+============================================================
+EQ. BLOCK 3: I PAIR LOSS
+============================================================
+r_I_quadratic_removal
+  ID: 3HPVSTETCOAhcm
+  Name: beta oxidation of 3-S-hydroxy-pravastatin-CoA to tatranor-CoA derivative in hepatocytes, mitochondria
+  Direction: +1 relative to model.S
+  Resolved EC: 4.2.1.17; 1.1.1.211; 2.3.1.16
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction 3HPVSTETCOAhcm
+  Equation: 3'-S-hydroxy-pravastatin-CoA [3hpvscoa[in]] + 2 Coenzyme A (I) [coa[in]] + 2 Flavin Adenine Dinucleotide Oxidized [fad[in]] + 2 Water [h2o[in]] + 2 Nicotinamide Adenine Dinucleotide [nad[in]] -> 3'-S-hydroxy-pravastatin-tetranor-CoA [3hpvstetcoa[in]] + 2 Acetyl Coenzyme A [accoa[in]] + 2 Flavin Adenine Dinucleotide Reduced [fadh2[in]] + 2 Proton [h[in]] + 2 Nicotinamide Adenine Dinucleotide - Reduced [nadh[in]] + Oxygen [o2[in]]
+  GPR: 
+  Resolved genes: 
+
+  I loss per primitive quadratic event: 2; exact formal 2I->I=0; quadratic kinetics unverified.
+
+============================================================
+COUNTER AND ONE CONSUMING NEURON
+============================================================
+  Saved counter 7 and neuron 170.
+r_c
+  ID: MECOAS1m
+  Name: Mesaconate- Coenzyme A Ligase (GDP-Forming)
+  Direction: +1 relative to model.S
+  Resolved EC: 6.2.1.4
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction MECOAS1m
+  Equation: Coenzyme A (I) [coa[in]] + Guanosine-5'-Triphosphate [gtp[in]] + Mesaconate [mescon[in]] -> Guanosine-5'-Diphosphate (m_Nin_1 / m_c) [gdp[in]] + Mesaconyl Coenzyme A [mescoa[in]] + Orthophosphate [pi[in]]
+  GPR: 
+  Resolved genes: 
+
+r_cr
+  ID: GK1
+  Name: Guanylate Kinase (GMP:ATP)
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Diphosphate [adp[in]] + Guanosine-5'-Diphosphate (m_Nin_1 / m_c) [gdp[in]] -> Adenosine Triphosphate [atp[in]] + Guanosine-5'-Monophosphate [gmp[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nf_1
+  ID: RNDR2
+  Name: Ribonucleoside-Diphosphate Reductase (GDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction RNDR2
+  Equation: Guanosine-5'-Diphosphate (m_Nin_1 / m_c) [gdp[in]] + Reduced Thioredoxin [trdrd[in]] -> Deoxyguanosine-5'-Diphosphate (m_Nf_1) [dgdp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nmid_1_01
+  ID: UMPK7
+  Name: UMP Kinase (dGTP)
+  Direction: -1 relative to model.S
+  Resolved EC: 2.7.4.14
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction UMPK7
+  Equation: Deoxyguanosine-5'-Diphosphate (m_Nf_1) [dgdp[in]] + Uridine Diphosphate [udp[in]] -> Deoxyguanosine-5'-Triphosphate [dgtp[in]] + Uridine-5'-Monophosphate (m_Nmid_1_01) [ump[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nmid_1_02
+  ID: NTD2
+  Name: 5'-Nucleotidase (UMP)
+  Direction: +1 relative to model.S
+  Resolved EC: 3.1.3.5
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction NTD2
+  Equation: Water [h2o[in]] + Uridine-5'-Monophosphate (m_Nmid_1_01) [ump[in]] -> Orthophosphate [pi[in]] + Uridine (m_Nmid_1_02) [uri[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nmid_1_03
+  ID: PYNP2r
+  Name: Pyrimidine-Nucleoside Phosphorylase (Uracil)
+  Direction: +1 relative to model.S
+  Resolved EC: 2.4.2.2
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction PYNP2r
+  Equation: Orthophosphate [pi[in]] + Uridine (m_Nmid_1_02) [uri[in]] -> Alpha-D-Ribose 1-Phosphate (m_Nmid_1_03) [r1p[in]] + Uracil [ura[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nd_1
+  ID: PPM
+  Name: Phosphopentomutase
+  Direction: +1 relative to model.S
+  Resolved EC: 5.4.2.7
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction PPM
+  Equation: Alpha-D-Ribose 1-Phosphate (m_Nmid_1_03) [r1p[in]] -> Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]]
+  GPR: 
+  Resolved genes: 
+
+r_Nr_1
+  ID: RPI
+  Name: Ribose-5-Phosphate Isomerase
+  Direction: +1 relative to model.S
+  Resolved EC: 5.3.1.6
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction RPI
+  Equation: Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]] -> D-Ribulose 5-Phosphate [ru5p_D[in]]
+  GPR: 
+  Resolved genes: 
+
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
+============================================================
+  Connector trace: r5p[in] -> g3p[in] -> f6p[in] -> glu_L[in] -> glucys[in] -> gthrd[in]
+  Module net equation: 2 Adenosine Triphosphate [atp[in]] + L-Cysteine [cys_L[in]] + L-Glutamine [gln_L[in]] + Glycine [gly[in]] + Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]] + D-Xylulose 5-Phosphate [xu5p_D[in]] -> 2 Adenosine Diphosphate [adp[in]] + D-Erythrose 4-Phosphate [e4p[in]] + D-Glucosamine-6-Phosphate [gam6p[in]] + Reduced Glutathione (m_GSH) [gthrd[in]] + 2 Proton [h[in]] + 2 Orthophosphate [pi[in]]
+  r_GSH_01 module flux multiplier: 1
+r_GSH_01
+  ID: TKT1
+  Name: Transketolase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.2.1.1
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction TKT1
+  Equation: Alpha-D-Ribose 5-Phosphate (m_Nd_1 / m_out) [r5p[in]] + D-Xylulose 5-Phosphate [xu5p_D[in]] -> Glyceraldehyde 3-Phosphate (m_GSHmid_01) [g3p[in]] + Sedoheptulose 7-Phosphate [s7p[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_02 module flux multiplier: 1
+r_GSH_02
+  ID: TALA
+  Name: Transaldolase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.2.1.2
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction TALA
+  Equation: Glyceraldehyde 3-Phosphate (m_GSHmid_01) [g3p[in]] + Sedoheptulose 7-Phosphate [s7p[in]] -> D-Erythrose 4-Phosphate [e4p[in]] + D-Fructose 6-Phosphate (m_GSHmid_02) [f6p[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_03 module flux multiplier: 1
+r_GSH_03
+  ID: GF6PTA
+  Name: Glutamine-Fructose-6-Phosphate Transaminase
+  Direction: +1 relative to model.S
+  Resolved EC: 2.6.1.16
+  EC annotation source: model.rxnECNumbers; model.circuitSBMLEC
+  EC annotation reference: model reaction GF6PTA
+  Equation: D-Fructose 6-Phosphate (m_GSHmid_02) [f6p[in]] + L-Glutamine [gln_L[in]] -> D-Glucosamine-6-Phosphate [gam6p[in]] + L-Glutamate (m_GSHmid_03) [glu_L[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_04 module flux multiplier: 1
+r_GSH_04
+  ID: GLUCYS
+  Name: Gamma-Glutamylcysteine Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: 6.3.2.2
+  EC annotation source: IUBMB reaction matched to model stoichiometry
+  EC annotation reference: https://iubmb.qmul.ac.uk/enzyme/EC6/3/2/2.html
+  Equation: Adenosine Triphosphate [atp[in]] + L-Cysteine [cys_L[in]] + L-Glutamate (m_GSHmid_03) [glu_L[in]] -> Adenosine Diphosphate [adp[in]] + Gamma-L-Glutamyl-L-Cysteine (m_GSHmid_04) [glucys[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: 
+  Resolved genes: 
+
+  r_GSH_05 module flux multiplier: 1
+r_GSH_05
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: 6.3.2.3
+  EC annotation source: IUBMB reaction matched to model stoichiometry
+  EC annotation reference: https://iubmb.qmul.ac.uk/enzyme/EC6/3/2/3.html
+  Equation: Adenosine Triphosphate [atp[in]] + Gamma-L-Glutamyl-L-Cysteine (m_GSHmid_04) [glucys[in]] + Glycine [gly[in]] -> Adenosine Diphosphate [adp[in]] + Reduced Glutathione (m_GSH) [gthrd[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: 
+  Resolved genes: 
+
+STATUS: partial structural rate-lookup record. Both connectors are printed. Kinetic constants remain unverified.

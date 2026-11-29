@@ -1,0 +1,49 @@
+Arm,RailID,InputID,IntermediateID,SignalID,ReactionIDs,Directions,Equations,GrossKnown
+F,1,acnamp[in],acnam[in],pyr[in],ACNAMPH;ACNMLr;METTRANSc,1;1;1,acnamp[in] + h2o[in] -> acnam[in] + pi[in] | acnam[in] -> acmana[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,2,acnamp[in],acnam[in],pyr[in],ACNAMPH;ACNMLr;r0156,1;1;1,acnamp[in] + h2o[in] -> acnam[in] + pi[in] | acnam[in] -> acmana[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,3,acnamp[in],acnam[in],pyr[in],ACNAMPH;ACNMLr;RE2954C,1;1;-1,acnamp[in] + h2o[in] -> acnam[in] + pi[in] | acnam[in] -> acmana[in] + pyr[in] | dttp[in] + pyr[in] -> dtdp[in] + h[in] + pep[in],1
+F,4,2pg[in],pep[in],pyr[in],ENO;PYK;METTRANSc,1;1;1,2pg[in] -> h2o[in] + pep[in] | adp[in] + h[in] + pep[in] -> atp[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,5,2pg[in],pep[in],pyr[in],ENO;PYK;r0156,1;1;1,2pg[in] -> h2o[in] + pep[in] | adp[in] + h[in] + pep[in] -> atp[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,6,2pg[in],pep[in],pyr[in],ENO;PYK;ACNMLr,1;1;-1,2pg[in] -> h2o[in] + pep[in] | adp[in] + h[in] + pep[in] -> atp[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,7,gtp[in],pep[in],pyr[in],PEPCKm;PYK;METTRANSc,1;1;1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | adp[in] + h[in] + pep[in] -> atp[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,8,oaa[in],pep[in],pyr[in],PEPCKm;PYK;METTRANSc,1;1;1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | adp[in] + h[in] + pep[in] -> atp[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,9,gtp[in],pep[in],pyr[in],PEPCKm;PYK;r0156,1;1;1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | adp[in] + h[in] + pep[in] -> atp[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,10,oaa[in],pep[in],pyr[in],PEPCKm;PYK;r0156,1;1;1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | adp[in] + h[in] + pep[in] -> atp[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,11,gtp[in],pep[in],pyr[in],PEPCKm;PYK;ACNMLr,1;1;-1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | adp[in] + h[in] + pep[in] -> atp[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,12,oaa[in],pep[in],pyr[in],PEPCKm;PYK;ACNMLr,1;1;-1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | adp[in] + h[in] + pep[in] -> atp[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,13,dtmp[in],dtdp[in],pyr[in],DTMPK;RE2954C;METTRANSc,1;1;1,atp[in] + dtmp[in] -> adp[in] + dtdp[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,14,dtmp[in],dtdp[in],pyr[in],DTMPK;RE2954C;r0156,1;1;1,atp[in] + dtmp[in] -> adp[in] + dtdp[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,15,dtmp[in],dtdp[in],pyr[in],DTMPK;RE2954C;ACNMLr,1;1;-1,atp[in] + dtmp[in] -> adp[in] + dtdp[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,16,datp[in],dtdp[in],pyr[in],RE0452M;RE2954C;METTRANSc,1;1;1,datp[in] + dtmp[in] -> dadp[in] + dtdp[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,17,dtmp[in],dtdp[in],pyr[in],RE0452M;RE2954C;METTRANSc,1;1;1,datp[in] + dtmp[in] -> dadp[in] + dtdp[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,18,datp[in],dtdp[in],pyr[in],RE0452M;RE2954C;r0156,1;1;1,datp[in] + dtmp[in] -> dadp[in] + dtdp[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,19,dtmp[in],dtdp[in],pyr[in],RE0452M;RE2954C;r0156,1;1;1,datp[in] + dtmp[in] -> dadp[in] + dtdp[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,20,datp[in],dtdp[in],pyr[in],RE0452M;RE2954C;ACNMLr,1;1;-1,datp[in] + dtmp[in] -> dadp[in] + dtdp[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,21,dtmp[in],dtdp[in],pyr[in],RE0452M;RE2954C;ACNMLr,1;1;-1,datp[in] + dtmp[in] -> dadp[in] + dtdp[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,22,2pg[in],pep[in],pyr[in],ENO;RE2954C;METTRANSc,1;1;1,2pg[in] -> h2o[in] + pep[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,23,2pg[in],pep[in],pyr[in],ENO;RE2954C;r0156,1;1;1,2pg[in] -> h2o[in] + pep[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,24,2pg[in],pep[in],pyr[in],ENO;RE2954C;ACNMLr,1;1;-1,2pg[in] -> h2o[in] + pep[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,25,gtp[in],pep[in],pyr[in],PEPCKm;RE2954C;METTRANSc,1;1;1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,26,oaa[in],pep[in],pyr[in],PEPCKm;RE2954C;METTRANSc,1;1;1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,27,gtp[in],pep[in],pyr[in],PEPCKm;RE2954C;r0156,1;1;1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,28,oaa[in],pep[in],pyr[in],PEPCKm;RE2954C;r0156,1;1;1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,29,gtp[in],pep[in],pyr[in],PEPCKm;RE2954C;ACNMLr,1;1;-1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,30,oaa[in],pep[in],pyr[in],PEPCKm;RE2954C;ACNMLr,1;1;-1,gtp[in] + oaa[in] -> co2[in] + gdp[in] + pep[in] | dtdp[in] + h[in] + pep[in] -> dttp[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,31,fum[in],mal_L[in],pyr[in],FUM;ME2m;METTRANSc,1;1;1,fum[in] + h2o[in] -> mal_L[in] | mal_L[in] + nadp[in] -> co2[in] + nadph[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,32,fum[in],mal_L[in],pyr[in],FUM;ME2m;r0156,1;1;1,fum[in] + h2o[in] -> mal_L[in] | mal_L[in] + nadp[in] -> co2[in] + nadph[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,33,fum[in],mal_L[in],pyr[in],FUM;ME2m;ACNMLr,1;1;-1,fum[in] + h2o[in] -> mal_L[in] | mal_L[in] + nadp[in] -> co2[in] + nadph[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,34,fum[in],mal_L[in],pyr[in],FUM;ME2m;RE2954C,1;1;-1,fum[in] + h2o[in] -> mal_L[in] | mal_L[in] + nadp[in] -> co2[in] + nadph[in] + pyr[in] | dttp[in] + pyr[in] -> dtdp[in] + h[in] + pep[in],1
+F,35,fum[in],mal_L[in],pyr[in],FUMm;ME2m;METTRANSc,1;1;1,fum[in] + h2o[in] -> mal_L[in] | mal_L[in] + nadp[in] -> co2[in] + nadph[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,36,fum[in],mal_L[in],pyr[in],FUMm;ME2m;r0156,1;1;1,fum[in] + h2o[in] -> mal_L[in] | mal_L[in] + nadp[in] -> co2[in] + nadph[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,37,fum[in],mal_L[in],pyr[in],FUMm;ME2m;ACNMLr,1;1;-1,fum[in] + h2o[in] -> mal_L[in] | mal_L[in] + nadp[in] -> co2[in] + nadph[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,38,fum[in],mal_L[in],pyr[in],FUMm;ME2m;RE2954C,1;1;-1,fum[in] + h2o[in] -> mal_L[in] | mal_L[in] + nadp[in] -> co2[in] + nadph[in] + pyr[in] | dttp[in] + pyr[in] -> dtdp[in] + h[in] + pep[in],1
+F,39,dhap[in],mthgxl[in],pyr[in],MGSA;r0055;METTRANSc,1;1;1,dhap[in] -> mthgxl[in] + pi[in] | h2o[in] + mthgxl[in] + nadp[in] -> 2 h[in] + nadph[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,40,dhap[in],mthgxl[in],pyr[in],MGSA;r0055;r0156,1;1;1,dhap[in] -> mthgxl[in] + pi[in] | h2o[in] + mthgxl[in] + nadp[in] -> 2 h[in] + nadph[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,41,dhap[in],mthgxl[in],pyr[in],MGSA;r0055;ACNMLr,1;1;-1,dhap[in] -> mthgxl[in] + pi[in] | h2o[in] + mthgxl[in] + nadp[in] -> 2 h[in] + nadph[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,42,dhap[in],mthgxl[in],pyr[in],MGSA;r0055;RE2954C,1;1;-1,dhap[in] -> mthgxl[in] + pi[in] | h2o[in] + mthgxl[in] + nadp[in] -> 2 h[in] + nadph[in] + pyr[in] | dttp[in] + pyr[in] -> dtdp[in] + h[in] + pep[in],1
+F,43,g3p[in],mthgxl[in],pyr[in],MGSA2;r0055;METTRANSc,1;1;1,g3p[in] -> mthgxl[in] + pi[in] | h2o[in] + mthgxl[in] + nadp[in] -> 2 h[in] + nadph[in] + pyr[in] | met_L[in] + pyr[in] -> 4mtob[in] + ala_L[in],1
+F,44,g3p[in],mthgxl[in],pyr[in],MGSA2;r0055;r0156,1;1;1,g3p[in] -> mthgxl[in] + pi[in] | h2o[in] + mthgxl[in] + nadp[in] -> 2 h[in] + nadph[in] + pyr[in] | gln_L[in] + pyr[in] -> HC00591[in] + ala_L[in],1
+F,45,g3p[in],mthgxl[in],pyr[in],MGSA2;r0055;ACNMLr,1;1;-1,g3p[in] -> mthgxl[in] + pi[in] | h2o[in] + mthgxl[in] + nadp[in] -> 2 h[in] + nadph[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,46,g3p[in],mthgxl[in],pyr[in],MGSA2;r0055;RE2954C,1;1;-1,g3p[in] -> mthgxl[in] + pi[in] | h2o[in] + mthgxl[in] + nadp[in] -> 2 h[in] + nadph[in] + pyr[in] | dttp[in] + pyr[in] -> dtdp[in] + h[in] + pep[in],1
+F,47,ala_D[in],ala_L[in],pyr[in],ALAR;METTRANSc;ACNMLr,-1;-1;-1,ala_D[in] -> ala_L[in] | 4mtob[in] + ala_L[in] -> met_L[in] + pyr[in] | acmana[in] + pyr[in] -> acnam[in],1
+F,48,ala_D[in],ala_L[in],pyr[in],ALAR;METTRANSc;RE2954C,-1;-1;-1,ala_D[in] -> ala_L[in] | 4mtob[in] + ala_L[in] -> met_L[in] + pyr[in] | dttp[in] + pyr[in] -> dtdp[in] + h[in] + pep[in],1

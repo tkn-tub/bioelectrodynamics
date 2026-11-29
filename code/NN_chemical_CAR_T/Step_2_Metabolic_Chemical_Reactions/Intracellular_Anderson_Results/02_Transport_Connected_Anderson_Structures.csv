@@ -1,0 +1,1 @@
+LinkID,StructureID,I_ID,CoreIndex,LinearID,QuadraticID,SGateID,SAdapterID,ProductionFeedX,S_TransportCargo,S_ControlID,S_TransportReactionID,S_TransportDirection,FLinkID,LinearFeedL,F_ControlID,F_TransportReactionID,F_TransportDirection,QuadraticReactionID,QuadraticDirection,I_CopiesLostPerEvent

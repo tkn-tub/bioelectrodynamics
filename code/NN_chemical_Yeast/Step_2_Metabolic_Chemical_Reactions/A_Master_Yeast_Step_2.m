@@ -257,6 +257,24 @@ for k=1:numel(keys)
     assert(isfield(cfg,keys{k}),'Anderson:Option','Unknown option: %s',keys{k});
     cfg.(keys{k}) = userOptions.(keys{k});
 end
+if cfg.exchangeAnchor
+    % EXCHANGE-ANCHORED SEARCH. Anchor on antiporters, whose counter-substrate
+    % enters the import rate law as a reactant, so the k*S*I product is
+    % stoichiometric and verifiable instead of assumed. No GPR and no supplied
+    % evidence are needed, so the protein and regulator screens stay off.
+    cfg.requireStoichiometricExchangeGate = true;
+    cfg.connectRemovalTerms               = true;
+    cfg.requireFControlTopology            = true;
+end
+if cfg.gateAnchor
+    % GATE-ANCHORED SEARCH. Anchor on transport reactions that have a protein
+    % to regulate, then build the canceller outward from those. Supplied
+    % gating evidence is a SEPARATE screen: add requireGateRegulator=true
+    % (and requireProteinS=false for a metabolite controller such as g3p).
+    cfg.requireGatedTransportProtein = true;
+    cfg.connectRemovalTerms          = true;
+    cfg.requireFControlTopology      = true;
+end
 validateOptions(cfg);
 codeRoot = addCodeParent();
 if ~exist(cfg.outputDir,'dir'), mkdir(cfg.outputDir); end
@@ -446,6 +464,61 @@ writetable(gateAudit,fullfile(cfg.outputDir,'03_Gate_Evidence_Audit.csv'));
 if isempty(gatePath)
     writeGateTemplate(fullfile(cfg.outputDir,'Gate_Evidence_TEMPLATE.tsv'));
 end
+
+% GATE ANCHOR. The controllable transporter is the scarce resource in this
+% architecture, so it is enumerated here, BEFORE the S and F gates are
+% crossed, and both gate searches are then restricted to what is actually
+% controllable. With gateAnchor=false the mask stays empty and every import
+% row is allowed, which reproduces the earlier behaviour exactly.
+[gateable,gateableStats]=findGateableTransporters(transport,gates,currency,cfg);
+writetable(gateable,fullfile(cfg.outputDir,'04a_Gateable_Transporters.csv'));
+report(fid,sprintf(['Gate anchor: %d import rows; %d with a protein (GPR); %d freely ' ...
+    'reversible; %d with accepted gating evidence; %d gateable.'], ...
+    gateableStats.transportRows,gateableStats.withProtein, ...
+    gateableStats.reversible,gateableStats.withRegulator,gateableStats.gateable));
+cfg.gateableTransportRows=[];
+if cfg.requireGatedTransportProtein || cfg.requireGateRegulator
+    assert(~cfg.requireGatedTransportProtein || gateableStats.withProtein>0, ...
+        'Anderson:NoTransportGPR', ...
+        ['requireGatedTransportProtein=true but NO import row carries a GPR. The ' ...
+         'model has no gene associations, so the requirement is unsatisfiable for ' ...
+         'structural reasons and a zero result would NOT be biological. Check that ' ...
+         'grRules survive the block construction and the cell-free merge, or set ' ...
+         'requireGatedTransportProtein=false.']);
+    cfg.gateableTransportRows=gateable.TransportRow(gateable.Gateable);
+    report(fid,sprintf(['Gate anchor ACTIVE: S and F gates restricted to %d of %d ' ...
+        'import rows.'],numel(cfg.gateableTransportRows),gateableStats.transportRows));
+else
+    report(fid,'Gate anchor INACTIVE: every import row is allowed as a gate.');
+end
+
+% STOICHIOMETRIC EXCHANGE. An antiporter carries its counter-substrate as a
+% reactant, so the gate's control law is in model.S and needs no evidence file.
+[exchangeGates,exchangeStats]=findExchangeTransporters(transport,model,baseMet, ...
+    comp,currency,Rgross,Pgross,cfg);
+writetable(exchangeGates,fullfile(cfg.outputDir,'04c_Exchange_Transporters.csv'));
+report(fid,sprintf(['Stoichiometric exchange: %d import rows; %d are antiporters; ' ...
+    '%d cargo/counter pairs; %d reversible.'],exchangeStats.transportRows, ...
+    exchangeStats.reactionsWithExchange,exchangeStats.exchangeRows,exchangeStats.reversible));
+cfg.exchangeRow=exchangeGates.TransportRow;
+cfg.exchangeCounterIdx=exchangeGates.CounterInsideIndex;
+cfg.exchangeCounterID=exchangeGates.CounterInsideID;
+cfg.exchangeClass=exchangeGates.ExchangeClass;
+if cfg.requireStoichiometricExchangeGate
+    exRows=unique(exchangeGates.TransportRow);
+    if isempty(cfg.gateableTransportRows)
+        cfg.gateableTransportRows=exRows;
+    else
+        cfg.gateableTransportRows=intersect(cfg.gateableTransportRows,exRows);
+    end
+    report(fid,sprintf(['Exchange anchor ACTIVE: S and F gates restricted to %d ' ...
+        'antiport rows.'],numel(cfg.gateableTransportRows)));
+    if isempty(cfg.gateableTransportRows)
+        report(fid,['NO antiporter survives in the selected compartments. Proton ' ...
+            'symport cannot gate (buffered counter-substrate); metabolite exchangers ' ...
+            'sit on the mitochondrial membrane, which cellFreeMerge removes.']);
+    end
+end
 [candidates,details] = assembleCandidates(cores,oriented,transport,gates,model,cfg);
 writetable(candidates,fullfile(cfg.outputDir,'03_Production_Candidates.csv'));
 productionPairs=describeImportProductionPairs(candidates,details,cores,oriented,transport,model);
@@ -491,6 +564,22 @@ writetable(sGateImports,fullfile(cfg.outputDir,'06a_S_Gated_Cosubstrate_Importer
 writetable(gatedAnderson,fullfile(cfg.outputDir,'06b_Gated_Anderson_Candidates.csv'));
 writeSGateReport(fullfile(cfg.outputDir,'Gated_Anderson_Report.txt'), ...
     sGateImports,gatedAnderson,sGateStats,gatedStats,cfg);
+% Reverse index: anchor on the transporter, then read off the cancellers.
+designsPerTransporter=designsPerGateableTransporter(gatedAnderson,gateable);
+writetable(designsPerTransporter, ...
+    fullfile(cfg.outputDir,'04b_Designs_Per_Gateable_Transporter.csv'));
+writeGateAnchorReport(fullfile(cfg.outputDir,'Gate_Anchor_Report.txt'), ...
+    gateable,designsPerTransporter,gateableStats,cfg);
+% Which antiporters actually contribute to a canceller topology.
+exchangeRoles=exchangeGateRoles(exchangeGates,sGateImports,linearRemoval,gatedAnderson);
+writetable(exchangeRoles,fullfile(cfg.outputDir,'04d_Exchange_Gate_Roles.csv'));
+writeExchangeReport(fullfile(cfg.outputDir,'Exchange_Gate_Report.txt'), ...
+    exchangeGates,exchangeRoles,exchangeStats,cfg);
+report(fid,sprintf(['Stoichiometric exchange: %d cargo/counter pairs; %d contribute ' ...
+    'to a canceller topology (S or F role).'],height(exchangeGates), ...
+    nnz(exchangeRoles.TotalRoles>0)));
+report(fid,sprintf('Gate anchor: %d gateable transporters carry %d gated candidates.', ...
+    height(designsPerTransporter),height(gatedAnderson)));
 report(fid,sprintf(['S gate: %d cores, %d feeds tested, %d importers, %d cores gated; ' ...
     'crossed %d, reuse-rejected %d, crosstalk-rejected %d, %d connected rows had no ' ...
     'S-gated feed -> %d gated candidates.'], ...
@@ -684,6 +773,10 @@ results = struct('options',cfg,'modelPath',modelPath,'modelLayout',layout,'poolA
     'linearRemoval',linearRemoval,'quadraticRemoval',quadraticRemoval, ...
     'removalCoverage',removalCoverage,'removalAudit',removalAudit, ...
     'connectedCandidates',connected,'connectionStats',connectionStats);
+results.exchangeTransporters=exchangeGates;results.exchangeStats=exchangeStats;
+results.exchangeGateRoles=exchangeRoles;
+results.gateableTransporters=gateable;results.gateableStats=gateableStats;
+results.designsPerGateableTransporter=designsPerTransporter;
 results.sGateImports=sGateImports;results.sGateStats=sGateStats;
 results.gatedAndersonCandidates=gatedAnderson;results.gatedAndersonStats=gatedStats;
 results.branchEC=branchEC;results.branchECAudit=branchECAudit;results.branchRails=branchRails;
@@ -728,6 +821,9 @@ cfg = struct('outputDir',fullfile(pwd,'Anderson_Transport_Production_Results'), 
     'maxTripletTests',200000,'maxConnectedCandidates',10000, ...
     'requireSGateIrreversible',false,'requireSGateIsolation',true,'maxSGateTests',200000, ...
     'requireIImport',false, ...
+    'gateAnchor',false,'requireGatedTransportProtein',false, ...
+    'exchangeAnchor',false,'requireStoichiometricExchangeGate',false, ...
+    'requireGateRegulator',false,'requireFGateIrreversible',false, ...
     'connectBranches',true,'branchUseVerifiedSeedMap',true, ...
     'branchECFile','Branch_EC_Evidence.tsv','branchInputID',"", ...
     'branchRequireDistinctECs',true,'branchRejectSharedKnownGenes',true, ...
@@ -796,6 +892,9 @@ for key={'allowReverse','requireTransportGPR','requireCoreEC','onlineEC', ...
         'requireGateEvidence','requireProteinS','onlineProteinDiscovery', ...
         'connectRemovalTerms','requireFControlTopology','requireRemovalIsolation','allowPairLossAlternative', ...
         'requireSGateIrreversible','requireSGateIsolation','requireIImport', ...
+        'gateAnchor','requireGatedTransportProtein','requireGateRegulator', ...
+        'exchangeAnchor','requireStoichiometricExchangeGate', ...
+        'requireFGateIrreversible', ...
         'connectBranches','branchUseVerifiedSeedMap','branchRequireDistinctECs', ...
         'branchRejectSharedKnownGenes','branchRequireMatchedInterfaces','connectCounter', ...
         'counterRequireLeakEC','counterUseVerifiedSeedMap','counterRequireGateEvidence', ...
@@ -1724,6 +1823,406 @@ fid=fopen(path,'w');assert(fid>0,'Cannot write gate template');g=onCleanup(@()fc
 fprintf(fid,'%s\n',strjoin(gateColumns(),sprintf('\t')));
 end
 
+function idx = exchangeRowsFor(cfg,t)
+% Indices into the exchange table for transport row t. An absent field means
+% no exchange stage ran, so every caller behaves exactly as before.
+idx=zeros(1,0);
+if isfield(cfg,'exchangeRow') && ~isempty(cfg.exchangeRow)
+    idx=reshape(find(cfg.exchangeRow(:)==t),1,[]);
+end
+end
+
+function [XG,stats] = findExchangeTransporters(T,model,base,comp,currency,R,P,cfg)
+% STOICHIOMETRIC EXCHANGE (ANTIPORT) CONTROL OF A TRANSPORT REACTION.
+%
+% An antiporter obeys v = k*[cargo]_out*[counter]_in, because the counter-
+% substrate is a genuine REACTANT of the transport step. The k*S*I product the
+% Anderson canceller needs is then part of the STOICHIOMETRY and is visible in
+% model.S, instead of being a regulatory assumption that no structural search
+% can confirm. This is the only gate class in this file whose control law is
+% derivable from the model rather than supplied as evidence.
+%
+% Detection, per import row of T: the same reaction must also carry a
+% DIFFERENT noncurrency species outward. That outward species is the counter-
+% substrate, so its INSIDE copy is the determined S or F identity for the gate.
+% Currency species are excluded on both sides: a buffered counter-substrate
+% (H+ in a proton symporter) cannot carry a signal, which is exactly why
+% symport gives no gate while antiport does.
+%
+% Still unverified here: rate constants, saturation, the direction the carrier
+% actually runs, and whether the counter-substrate reaches a useful level.
+tol=1e-8;
+rows=cell(0,15);
+stats=struct('transportRows',height(T),'exchangeRows',0,'reactionsWithExchange',0, ...
+    'reversible',0,'symportOnly',0);
+inside=string(cfg.insideCompartment(:));
+for t=1:height(T)
+    j=T.ModelIndex(t);
+    a=R(:,j);b=P(:,j);
+    if T.Direction(t)<0,tmp=a;a=b;b=tmp;end
+    net=b-a;
+    cargoIn=T.InsideIndex(t);cargoOut=T.OutsideIndex(t);
+    % Noncurrency species leaving the cell, other than the cargo itself.
+    out=find(comp==cfg.outsideCompartment & net>tol & ~currency);
+    out(out==cargoOut)=[];
+    found=false;
+    for eo=reshape(out,1,[])
+        ei=find(ismember(comp,inside) & base==base(eo) & net<-tol & ~currency);
+        ei=reshape(ei,1,[]);
+        for ci=ei
+            if ci==cargoIn,continue;end
+            impC=full(net(cargoIn));expC=full(net(eo));
+            if abs(impC-expC)<tol,cls="antiport_1_1";else,cls="antiport_n_m";end
+            reversible=T.LowerBound(t)<0 && T.UpperBound(t)>0;
+            rows(end+1,:)={size(rows,1)+1,t,T.ReactionID(t),T.Direction(t),reversible, ...
+                string(model.mets{cargoIn}),cargoIn,string(model.mets{cargoOut}),impC, ...
+                string(model.mets{ci}),ci,string(model.mets{eo}),expC,cls, ...
+                "counter_substrate_enters_the_rate_law_kinetics_unverified"}; %#ok<AGROW>
+            stats.exchangeRows=stats.exchangeRows+1;
+            if reversible,stats.reversible=stats.reversible+1;end
+            found=true;
+        end
+    end
+    if found
+        stats.reactionsWithExchange=stats.reactionsWithExchange+1;
+    elseif strlength(strtrim(T.OtherNoncurrencyParticipants(t)))==0
+        stats.symportOnly=stats.symportOnly+1;
+    end
+end
+XG=cellTable(rows,{'ExchangeID','TransportRow','ReactionID','Direction','Reversible', ...
+    'CargoInsideID','CargoInsideIndex','CargoOutsideID','ImportCoefficient', ...
+    'CounterInsideID','CounterInsideIndex','CounterOutsideID','ExportCoefficient', ...
+    'ExchangeClass','Status'}, ...
+    {'double','double','string','double','logical','string','double','string','double', ...
+    'string','double','string','double','string','string'});
+end
+
+function V = exchangeGateRoles(XG,SG,L,G)
+% WHICH EXCHANGE TRANSPORTERS CONTRIBUTE TO A CANCELLER TOPOLOGY.
+% S role: the antiporter imports a core FEED, so its counter-substrate scales
+%         the production flux  ->  k*S*I.
+% F role: the antiporter imports the co-substrate of a linear I-removal step,
+%         so its counter-substrate scales the removal flux  ->  k*F*I.
+% A transporter with a nonzero count in either column is a transport solution
+% that contributes to the canceller; zero in both means it exists but no core
+% or removal reaction uses its cargo.
+names={'TransportReactionID','CargoInsideID','CounterSubstrateID','ExchangeClass', ...
+    'Reversible','AsSGateRows','AsFGateRows','TotalRoles','I_Pools','Status'};
+types={'string','string','string','string','logical','double','double','double','string','string'};
+rows=cell(0,numel(names));
+if isempty(XG) || height(XG)==0
+    V=cellTable(rows,names,types);return;
+end
+haveSG=~isempty(SG) && height(SG)>0 && ...
+    all(ismember({'STransportRow','SExchangeCounterSubstrateID'},SG.Properties.VariableNames));
+haveL=~isempty(L) && height(L)>0 && ...
+    all(ismember({'FTransportRow','FMode','FSpeciesID'},L.Properties.VariableNames));
+haveG=~isempty(G) && height(G)>0 && ...
+    all(ismember({'S_TransportReactionID','I_ID'},G.Properties.VariableNames));
+for k=1:height(XG)
+    t=XG.TransportRow(k);cid=XG.CounterInsideID(k);
+    ns=0;nf=0;pools=strings(0,1);
+    if haveSG
+        ns=nnz(SG.STransportRow==t & SG.SExchangeCounterSubstrateID==cid);
+    end
+    if haveL
+        nf=nnz(L.FTransportRow==t & L.FMode=="F_exchange_counter_substrate" & ...
+            L.FSpeciesID==cid);
+        if nf>0 && ismember('I_ID',L.Properties.VariableNames)
+            sel=L.FTransportRow==t & L.FMode=="F_exchange_counter_substrate" & ...
+                L.FSpeciesID==cid;
+            pools=[pools;reshape(L.I_ID(sel),[],1)]; %#ok<AGROW>
+        end
+    end
+    if haveG
+        sel=G.S_TransportReactionID==XG.ReactionID(k);
+        if any(sel),pools=[pools;reshape(G.I_ID(sel),[],1)];end %#ok<AGROW>
+    end
+    if ns+nf>0
+        st="contributes_to_canceller_topology_rate_law_unverified";
+    else
+        st="exchange_present_but_cargo_unused_by_any_core_or_removal";
+    end
+    rows(end+1,:)={XG.ReactionID(k),XG.CargoInsideID(k),cid,XG.ExchangeClass(k), ...
+        XG.Reversible(k),ns,nf,ns+nf,joinText(unique(pools),';'),st}; %#ok<AGROW>
+end
+V=cellTable(rows,names,types);
+if ~isempty(V)
+    [~,order]=sortrows([-V.TotalRoles,-V.AsSGateRows,double(V.Reversible)],[1 2 3]);
+    V=V(order,:);
+end
+end
+
+function writeExchangeReport(path,XG,V,stats,cfg)
+fid=fopen(path,'w');assert(fid>0,'Anderson:Report','Cannot write exchange report.');
+guard=onCleanup(@()fclose(fid)); %#ok<NASGU>
+report(fid,'ANDERSON: STOICHIOMETRIC EXCHANGE (ANTIPORT) GATE CONTROL');
+report(fid,sprintf('Started: %s.',datestr(now,31)));
+report(fid,'An antiporter obeys v = k*[cargo]_out*[counter]_in, so the counter-substrate');
+report(fid,'is a REACTANT and the k*S*I product is part of the stoichiometry. This is the');
+report(fid,'only gate class here whose control law comes from model.S rather than from');
+report(fid,'supplied evidence. Rate constants and carrier direction remain unverified.');
+report(fid,'A buffered counter-substrate cannot carry a signal, so proton symporters are');
+report(fid,'excluded by construction: that is the difference between symport and antiport.');
+report(fid,sprintf('Policy: requireStoichiometricExchangeGate=%d.', ...
+    cfg.requireStoichiometricExchangeGate));
+report(fid,sprintf(['Import rows: %d; rows that are antiporters: %d; distinct ' ...
+    'cargo/counter pairs: %d; freely reversible pairs: %d.'], ...
+    stats.transportRows,stats.reactionsWithExchange,stats.exchangeRows,stats.reversible));
+if stats.exchangeRows==0
+    report(fid,'');
+    report(fid,'NO antiporter found in the selected compartments.');
+    report(fid,'In this organism plasma-membrane uptake is driven by the proton gradient,');
+    report(fid,'so the counter-substrate is H+ and is buffered. Genuine metabolite/');
+    report(fid,'metabolite exchangers sit on the MITOCHONDRIAL inner membrane, which the');
+    report(fid,'cell-free merge removes. Set cellFreeMerge=false and keep the organelle');
+    report(fid,'compartments to search them.');
+end
+report(fid,'');
+report(fid,'EXCHANGE TRANSPORTERS (cargo in / counter-substrate out)');
+if isempty(XG) || height(XG)==0
+    report(fid,'  none');
+else
+    lim=min(height(XG),cfg.printTop);
+    for k=1:lim
+        report(fid,sprintf('  %s | dir %+d | in %s (%g) | out %s (%g) | %s | reversible=%d', ...
+            char(XG.ReactionID(k)),XG.Direction(k),char(XG.CargoInsideID(k)), ...
+            XG.ImportCoefficient(k),char(XG.CounterOutsideID(k)),XG.ExportCoefficient(k), ...
+            char(XG.ExchangeClass(k)),XG.Reversible(k)));
+        report(fid,sprintf('      determined control species (inside): %s', ...
+            char(XG.CounterInsideID(k))));
+    end
+    if height(XG)>lim
+        report(fid,sprintf('  ... %d further rows in 04c_Exchange_Transporters.csv.', ...
+            height(XG)-lim));
+    end
+end
+report(fid,'');
+report(fid,'CONTRIBUTION TO A CANCELLER TOPOLOGY');
+if isempty(V) || height(V)==0
+    report(fid,'  none');
+else
+    lim=min(height(V),cfg.printTop);
+    for k=1:lim
+        report(fid,sprintf('  %s | cargo %s | S=%s | as S gate: %d | as F gate: %d | I: %s', ...
+            char(V.TransportReactionID(k)),char(V.CargoInsideID(k)), ...
+            char(V.CounterSubstrateID(k)),V.AsSGateRows(k),V.AsFGateRows(k), ...
+            char(V.I_Pools(k))));
+        report(fid,sprintf('      %s',char(V.Status(k))));
+    end
+    if height(V)>lim
+        report(fid,sprintf('  ... %d further rows in 04d_Exchange_Gate_Roles.csv.', ...
+            height(V)-lim));
+    end
+end
+report(fid,'');
+report(fid,'A zero count is unresolved search coverage or a removed compartment, never');
+report(fid,'evidence that the organism cannot host exchange-coupled control.');
+end
+
+function allow = gateRowMask(cfg,nRows)
+% Logical mask over transport rows that the S and F gate searches may use.
+% An ABSENT or EMPTY cfg.gateableTransportRows means every row is allowed,
+% so the selftests and every pre-gate-anchor caller behave exactly as before.
+allow=true(nRows,1);
+if isfield(cfg,'gateableTransportRows') && ~isempty(cfg.gateableTransportRows)
+    allow=false(nRows,1);
+    idx=round(cfg.gateableTransportRows(:));
+    idx=idx(idx>=1 & idx<=nRows);
+    allow(idx)=true;
+end
+end
+
+function [GT,stats] = findGateableTransporters(T,gates,currency,cfg)
+% GATE-ANCHORED ENTRY STAGE.
+% The controllable transporter, not the autocatalytic core, is the scarce
+% resource in this architecture, so it is enumerated FIRST and the S and F
+% gate searches are then restricted to the rows accepted here.
+% A row is kept when it carries a protein that could be regulated (non-empty
+% GPR, i.e. a named gene product a ligand or a promoter can act on) and,
+% when requireGateRegulator is set, an ACCEPTED row of direct gating
+% evidence naming one of those genes as its target.
+% This stage proves NOTHING about kinetics or regulation. A non-empty GPR
+% means a protein exists to regulate, NOT that the controller binds it.
+% Note on controller type: readGateEvidence rejects a nonprotein S while
+% cfg.requireProteinS is true. The Anderson S and F signals are metabolites
+% (6pgl, g3p), so ligand-gating evidence for them requires
+% requireProteinS=false. Reported in the gate-anchor report.
+nT=height(T);
+rows=cell(0,16);
+stats=struct('transportRows',nT,'withProtein',0,'reversible',0, ...
+    'withRegulator',0,'gateable',0,'currencyCargo',0,'evidenceRows',0);
+if ~isempty(gates),stats.evidenceRows=height(gates);end
+haveEvidence=~isempty(gates) && height(gates)>0 && ...
+    all(ismember({'TransportReactionID','Direction','ImportedMetaboliteID', ...
+    'S_ID','S_Type','Mechanism','TargetGene'},gates.Properties.VariableNames));
+for t=1:nT
+    gpr=strtrim(T.GPR(t));
+    hasProtein=strlength(gpr)>0;
+    reversible=T.LowerBound(t)<0 && T.UpperBound(t)>0;
+    cargoCurrency=false;
+    if T.InsideIndex(t)>=1 && T.InsideIndex(t)<=numel(currency)
+        cargoCurrency=logical(currency(T.InsideIndex(t)));
+    end
+    reg=zeros(1,0);
+    if haveEvidence
+        reg=reshape(find(gates.TransportReactionID==T.ReactionID(t) & ...
+            str2double(gates.Direction)==T.Direction(t) & ...
+            gates.ImportedMetaboliteID==T.InsideMetaboliteID(t)),1,[]);
+    end
+    hasRegulator=~isempty(reg);
+    if hasRegulator
+        sigs=joinText(unique(gates.S_ID(reg)),';');
+        mechs=joinText(unique(gates.Mechanism(reg)),';');
+    else
+        sigs="";mechs="";
+    end
+    if cargoCurrency
+        status="rejected_currency_cargo";
+    elseif cfg.requireGatedTransportProtein && ~hasProtein
+        status="rejected_no_protein_to_regulate";
+    elseif cfg.requireGateRegulator && ~hasRegulator
+        status="rejected_no_accepted_gating_evidence";
+    elseif hasProtein && hasRegulator
+        status="gateable_protein_and_supplied_evidence";
+    elseif hasProtein
+        status="gateable_protein_present_regulation_unverified";
+    else
+        status="gateable_no_protein_regulation_unverified";
+    end
+    gateable=~startsWith(status,"rejected");
+    if hasProtein,stats.withProtein=stats.withProtein+1;end
+    if reversible,stats.reversible=stats.reversible+1;end
+    if hasRegulator,stats.withRegulator=stats.withRegulator+1;end
+    if cargoCurrency,stats.currencyCargo=stats.currencyCargo+1;end
+    if gateable,stats.gateable=stats.gateable+1;end
+    rows(end+1,:)={size(rows,1)+1,t,T.ReactionID(t),T.ReactionName(t),T.Direction(t), ...
+        T.InsideMetaboliteID(t),T.OutsideMetaboliteID(t),reversible,hasProtein, ...
+        gpr,strtrim(T.Genes(t)),hasRegulator,sigs,mechs,gateable,status}; %#ok<AGROW>
+end
+GT=cellTable(rows,{'GateableID','TransportRow','ReactionID','ReactionName','Direction', ...
+    'CargoInsideID','CargoOutsideID','Reversible','HasProtein','GPR','Genes', ...
+    'HasRegulator','RegulatorSignals','RegulatorMechanisms','Gateable','GateStatus'}, ...
+    {'double','double','string','string','double','string','string','logical','logical', ...
+    'string','string','logical','string','string','logical','string'});
+if ~isempty(GT)
+    [~,order]=sortrows([double(~GT.Gateable),double(~GT.HasRegulator), ...
+        double(~GT.HasProtein),double(GT.Reversible),GT.GateableID],[1 2 3 4 5]);
+    GT=GT(order,:);GT.GateableID=(1:height(GT))';
+end
+end
+
+function V = designsPerGateableTransporter(G,GT)
+% REVERSE INDEX. For each gateable transporter, how many gated Anderson
+% candidates anchor on it, separately as the S gate and as the F gate.
+% This is the "anchor on the transporter, then find the canceller" view.
+rows=cell(0,9);
+if isempty(GT) || height(GT)==0
+    V=cellTable(rows,{'TransportReactionID','ReactionName','CargoInsideID','Genes', ...
+        'AsSGateDesigns','AsFGateDesigns','TotalDesigns','I_Pools','GateStatus'}, ...
+        {'string','string','string','string','double','double','double','string','string'});
+    return;
+end
+keep=GT(GT.Gateable,:);
+usable=~isempty(G) && height(G)>0 && ...
+    all(ismember({'S_TransportReactionID','F_TransportReactionID','I_ID'}, ...
+    G.Properties.VariableNames));
+for k=1:height(keep)
+    rid=keep.ReactionID(k);
+    sIdx=zeros(1,0);fIdx=zeros(1,0);iPools=strings(0,1);
+    if usable
+        sIdx=reshape(find(G.S_TransportReactionID==rid),1,[]);
+        fIdx=reshape(find(G.F_TransportReactionID==rid),1,[]);
+        iPools=unique([reshape(G.I_ID(sIdx),[],1);reshape(G.I_ID(fIdx),[],1)]);
+    end
+    rows(end+1,:)={rid,keep.ReactionName(k),keep.CargoInsideID(k),keep.Genes(k), ...
+        numel(sIdx),numel(fIdx),numel(sIdx)+numel(fIdx), ...
+        joinText(iPools,';'),keep.GateStatus(k)}; %#ok<AGROW>
+end
+V=cellTable(rows,{'TransportReactionID','ReactionName','CargoInsideID','Genes', ...
+    'AsSGateDesigns','AsFGateDesigns','TotalDesigns','I_Pools','GateStatus'}, ...
+    {'string','string','string','string','double','double','double','string','string'});
+if ~isempty(V)
+    [~,order]=sortrows([-V.TotalDesigns,-V.AsSGateDesigns,-V.AsFGateDesigns],[1 2 3]);
+    V=V(order,:);
+end
+end
+
+function writeGateAnchorReport(path,GT,V,stats,cfg)
+fid=fopen(path,'w');assert(fid>0,'Anderson:Report','Cannot write gate-anchor report.');
+guard=onCleanup(@()fclose(fid)); %#ok<NASGU>
+report(fid,'ANDERSON: GATE-ANCHORED SEARCH (CONTROLLABLE TRANSPORTERS FIRST)');
+report(fid,sprintf('Started: %s.',datestr(now,31)));
+report(fid,'The controllable transporter is enumerated before the gates are crossed,');
+report(fid,'and both gate searches are restricted to the rows accepted here.');
+report(fid,'A non-empty GPR means a protein EXISTS to regulate. It does NOT mean the');
+report(fid,'controller binds it, and it establishes no rate law and no gating sign.');
+report(fid,sprintf(['Policy: requireGatedTransportProtein=%d; requireGateRegulator=%d; ' ...
+    'requireSGateIrreversible=%d; requireFGateIrreversible=%d; requireProteinS=%d.'], ...
+    cfg.requireGatedTransportProtein,cfg.requireGateRegulator, ...
+    cfg.requireSGateIrreversible,cfg.requireFGateIrreversible,cfg.requireProteinS));
+report(fid,sprintf(['Import rows: %d; with a protein (GPR): %d; freely reversible: %d; ' ...
+    'currency cargo: %d; supplied evidence rows accepted: %d; rows with evidence: %d; ' ...
+    'GATEABLE: %d.'],stats.transportRows,stats.withProtein,stats.reversible, ...
+    stats.currencyCargo,stats.evidenceRows,stats.withRegulator,stats.gateable));
+if stats.withProtein==0
+    report(fid,'');
+    report(fid,'WARNING: NO import row carries a GPR.');
+    report(fid,'The model has lost its gene associations, so a protein requirement');
+    report(fid,'cannot be satisfied. That is a model-construction problem, NOT a');
+    report(fid,'biological result. Check that grRules survive the block construction');
+    report(fid,'and the cell-free merge before reading anything into a zero result.');
+end
+if stats.withRegulator==0
+    report(fid,'');
+    report(fid,sprintf('No accepted gating evidence was supplied in %s.', ...
+        char(cfg.gateEvidenceFile)));
+    if cfg.requireProteinS
+        report(fid,'requireProteinS=true rejects a nonprotein controller. The Anderson');
+        report(fid,'S and F signals are METABOLITES (6pgl, g3p), so ligand-gating');
+        report(fid,'evidence for them is rejected under this policy. Set');
+        report(fid,'requireProteinS=false to admit a metabolite controller.');
+    end
+end
+report(fid,'');
+report(fid,'GATEABLE TRANSPORTERS (top rows)');
+if isempty(GT) || height(GT)==0
+    report(fid,'  none');
+else
+    lim=min(height(GT),cfg.printTop);
+    for k=1:lim
+        report(fid,sprintf('  %s | dir %+d | cargo %s | reversible=%d | protein=%d | evidence=%d', ...
+            char(GT.ReactionID(k)),GT.Direction(k),char(GT.CargoInsideID(k)), ...
+            GT.Reversible(k),GT.HasProtein(k),GT.HasRegulator(k)));
+        report(fid,sprintf('      genes: %s',char(GT.Genes(k))));
+        report(fid,sprintf('      status: %s',char(GT.GateStatus(k))));
+    end
+    if height(GT)>lim
+        report(fid,sprintf('  ... %d further rows in 04a_Gateable_Transporters.csv.', ...
+            height(GT)-lim));
+    end
+end
+report(fid,'');
+report(fid,'CANCELLER DESIGNS ANCHORED ON EACH GATEABLE TRANSPORTER');
+if isempty(V) || height(V)==0
+    report(fid,'  none');
+else
+    lim=min(height(V),cfg.printTop);
+    for k=1:lim
+        report(fid,sprintf('  %s | cargo %s | as S gate: %d | as F gate: %d | I pools: %s', ...
+            char(V.TransportReactionID(k)),char(V.CargoInsideID(k)), ...
+            V.AsSGateDesigns(k),V.AsFGateDesigns(k),char(V.I_Pools(k))));
+    end
+    if height(V)>lim
+        report(fid,sprintf('  ... %d further rows in 04b_Designs_Per_Gateable_Transporter.csv.', ...
+            height(V)-lim));
+    end
+end
+report(fid,'');
+report(fid,'A zero count is unresolved search coverage or missing annotation, never');
+report(fid,'evidence that the yeast network cannot host the gate.');
+end
+
 function [G,audit] = readGateEvidence(path,T,cfg)
 names=gateColumns();G=cellTable(cell(0,numel(names)),names,repmat({'string'},1,numel(names)));
 audit=G;audit.Accepted=false(0,1);audit.Status=strings(0,1);
@@ -1841,15 +2340,22 @@ function [SG,stats] = findSGatedCoreImports(cores,O,T,model,currency,cfg)
 % product S*I. Gating the I importer itself CANNOT do this: that flux is
 % proportional to I[outside] and enters dI/dt as a source term, never as
 % k*S*I[inside]. Transporter identity, gating and rate laws stay unverified.
-rows=cell(0,16);
+rows=cell(0,18);
 stats=struct('cores',numel(cores),'feedsTested',0,'importersFound',0, ...
-    'coresWithSGate',0,'rejectedCoreReuse',0,'rejectedReversible',0);
+    'coresWithSGate',0,'rejectedCoreReuse',0,'rejectedReversible',0, ...
+    'rejectedNotGateable',0,'exchangeRows',0,'rejectedNotExchange',0);
+allowGate=gateRowMask(cfg,height(T));
 for k=1:numel(cores)
     c=cores(k);found=false;
     for x=reshape(c.feed,1,[])
         if currency(x) || x==c.seed,continue;end
         stats.feedsTested=stats.feedsTested+1;
         for t=reshape(find(T.InsideIndex==x),1,[])
+            % Gate anchor: only transporters accepted by
+            % findGateableTransporters may carry the S gate.
+            if ~allowGate(t)
+                stats.rejectedNotGateable=stats.rejectedNotGateable+1;continue;
+            end
             if any(O.rxn(c.path)==T.ModelIndex(t))
                 stats.rejectedCoreReuse=stats.rejectedCoreReuse+1;continue;
             end
@@ -1860,12 +2366,29 @@ for k=1:numel(cores)
             if cfg.requireSGateIrreversible && reversible
                 stats.rejectedReversible=stats.rejectedReversible+1;continue;
             end
+            % Stoichiometric exchange DETERMINES S: the counter-substrate is a
+            % reactant of the import step, so the flux already carries k*S*X.
+            xgs=exchangeRowsFor(cfg,t);
+            for xg=xgs
+                found=true;
+                rows(end+1,:)={size(rows,1)+1,k,numel(c.path),c.seed, ...
+                    string(model.mets{c.seed}),x,string(model.mets{x}), ...
+                    full(-c.net(x)),t,T.ReactionID(t),T.Direction(t), ...
+                    T.OutsideMetaboliteID(t),T.Equation(t),T.GPR(t),reversible, ...
+                    "S_determined_by_antiport_stoichiometry_rate_law_unverified", ...
+                    cfg.exchangeCounterID(xg),cfg.exchangeClass(xg)}; %#ok<AGROW>
+                stats.exchangeRows=stats.exchangeRows+1;
+            end
+            if cfg.requireStoichiometricExchangeGate
+                if isempty(xgs),stats.rejectedNotExchange=stats.rejectedNotExchange+1;end
+                continue;
+            end
             found=true;
             rows(end+1,:)={size(rows,1)+1,k,numel(c.path),c.seed, ...
                 string(model.mets{c.seed}),x,string(model.mets{x}), ...
                 full(-c.net(x)),t,T.ReactionID(t),T.Direction(t), ...
                 T.OutsideMetaboliteID(t),T.Equation(t),T.GPR(t),reversible, ...
-                "S_identity_and_gating_unverified"}; %#ok<AGROW>
+                "S_identity_and_gating_unverified","","none_regulatory_gate_unverified"}; %#ok<AGROW>
         end
     end
     if found,stats.coresWithSGate=stats.coresWithSGate+1;end
@@ -1873,9 +2396,9 @@ end
 SG=cellTable(rows,{'SGateID','CoreIndex','CoreReactionCount','I_Index','I_ID', ...
     'X_Index','X_ID','X_PerModule','STransportRow','STransportReactionID', ...
     'STransportDirection','X_Outside','STransportEquation','STransportGPR', ...
-    'STransportReversible','SStatus'}, ...
+    'STransportReversible','SStatus','SExchangeCounterSubstrateID','SExchangeClass'}, ...
     {'double','double','double','double','string','double','string','double','double', ...
-    'string','double','string','string','string','logical','string'});
+    'string','double','string','string','string','logical','string','string','string'});
 end
 
 function [G,stats] = attachSGates(C,D,SG,cores,O,T,L,Q,model,currency,Rgross,Pgross,cfg)
@@ -1883,7 +2406,7 @@ function [G,stats] = attachSGates(C,D,SG,cores,O,T,L,Q,model,currency,Rgross,Pgr
 % importers available for ITS core, reusing the reaction-reuse and
 % isolation checks already applied to the F transporter. A connected row
 % with no S-gated feed is counted, never silently promoted.
-rows=cell(0,17);
+rows=cell(0,19);
 stats=struct('tested',0,'reuseRejected',0,'crossTalkRejected',0, ...
     'candidatesWithoutSGate',0,'testLimitReached',false);
 tol=1e-8;stop=false;
@@ -1936,16 +2459,19 @@ for i=1:height(C)
             SG.STransportReactionID(sg),SG.STransportReversible(sg), ...
             C.FMode(i),C.FTransportReactionID(i),C.FControlCargo(i), ...
             C.PairClass(i),isolated,joinText(string(model.mets(shared)),';'), ...
-            "S_gates_X_import_F_gates_L_import_rate_laws_unverified"}; %#ok<AGROW>
+            "S_gates_X_import_F_gates_L_import_rate_laws_unverified", ...
+            SG.SExchangeCounterSubstrateID(sg),SG.SExchangeClass(sg)}; %#ok<AGROW>
     end
     if stop,break;end
 end
 G=cellTable(rows,{'GatedID','ConnectedID','SGateID','CoreIndex','CoreReactionCount', ...
     'I_ID','S_Gated_X_ID','X_PerModule','S_TransportReactionID','S_TransportReversible', ...
     'FMode','F_TransportReactionID','F_ControlCargo','PairClass', ...
-    'NoSharedNoncurrencyOutsideIandX','SharedNoncurrency','ArchitectureStatus'}, ...
+    'NoSharedNoncurrencyOutsideIandX','SharedNoncurrency','ArchitectureStatus', ...
+    'S_ExchangeCounterSubstrateID','S_ExchangeClass'}, ...
     {'double','double','double','double','double','string','string','double','string', ...
-    'logical','string','string','string','string','logical','string','string'});
+    'logical','string','string','string','string','logical','string','string', ...
+    'string','string'});
 if ~isempty(G)
     [~,order]=sortrows([G.CoreReactionCount, ...
         double(G.S_TransportReversible),G.GatedID],[1 2 3]);
@@ -1985,6 +2511,7 @@ function [L,Q,C,A] = findRemovalTerms(signals,O,T,model,comp,currency,cfg)
 % These are stoichiometric component candidates, NOT fitted loss-rate laws.
 linearRows=cell(0,21);quadRows=cell(0,17);coverageRows=cell(0,8);auditRows=cell(0,9);
 tol=1e-8;
+allowGate=gateRowMask(cfg,height(T));
 for seed=reshape(signals,1,[])
     lstart=size(linearRows,1);qstart=size(quadRows,1);lossCount=0;oversized=0;unresolved=0;
     for o=reshape(O.consumers{seed},1,[])
@@ -2032,6 +2559,25 @@ for seed=reshape(signals,1,[])
             for cargo=reshape(cargos,1,[])
                 for t=reshape(find(T.InsideIndex==cargo),1,[])
                     if T.ModelIndex(t)==j,continue;end
+                    % Gate anchor: only a controllable transporter may carry
+                    % the F gate.
+                    if ~allowGate(t),continue;end
+                    % A freely reversible carrier equilibrates the co-substrate
+                    % in BOTH directions, so the F gate carries no sign.
+                    if cfg.requireFGateIrreversible && ...
+                            T.LowerBound(t)<0 && T.UpperBound(t)>0
+                        continue;
+                    end
+                    % Antiport DETERMINES F: the counter-substrate is a reactant
+                    % of the import step, so the removal flux carries k*F*I.
+                    xgs=exchangeRowsFor(cfg,t);
+                    for xg=xgs
+                        linearRows(end+1,:)=[{size(linearRows,1)+1},common, ...
+                            {"F_exchange_counter_substrate",cfg.exchangeCounterID(xg), ...
+                            t,T.ReactionID(t),string(model.mets{cargo}), ...
+                            "F_determined_by_antiport_stoichiometry_rate_law_unverified"}]; %#ok<AGROW>
+                    end
+                    if cfg.requireStoichiometricExchangeGate,continue;end
                     linearRows(end+1,:)=[{size(linearRows,1)+1},common, ...
                         {"F_gated_cosubstrate_import","",t,T.ReactionID(t), ...
                         string(model.mets{cargo}),"F_identity_and_gating_unverified"}]; %#ok<AGROW>
@@ -2496,7 +3042,11 @@ for b=1:height(M)
         end
         % Cargo I/formate is NEVER silently relabelled as gate controller S/F.
         sMatched=any(split(P.S_IDs(prod),';')==M.SlowSignalID(b));
-        fMatched=l.FMode=="explicit_regenerated_F" && l.FSpeciesID==M.FastSignalID(b);
+        % An antiport counter-substrate is a determined control species, so it
+        % matches the branch interface exactly as an explicit regenerated F does.
+        fMatched=(l.FMode=="explicit_regenerated_F" || ...
+            l.FMode=="F_exchange_counter_substrate") && ...
+            l.FSpeciesID==M.FastSignalID(b);
         both=sMatched&&fMatched;allowed=[];
         if sMatched&&slow.output~=C.I_Index(c),allowed(end+1)=slow.output;end %#ok<AGROW>
         if fMatched&&fast.output~=C.I_Index(c),allowed(end+1)=fast.output;end %#ok<AGROW>

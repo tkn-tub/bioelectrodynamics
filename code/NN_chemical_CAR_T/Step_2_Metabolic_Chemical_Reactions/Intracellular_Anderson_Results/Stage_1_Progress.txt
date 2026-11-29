@@ -1,0 +1,640 @@
+2026-11-29 11:51:12 | Stage 1 started | 2356 candidate I pools | building reaction orientations.
+2026-11-29 11:51:14 | 2897 intracellular orientations | screening removal reactions.
+2026-11-29 11:51:17 | Removal screen saved | 4677 linear rows | 83 pair-loss rows.
+2026-11-29 11:51:17 | Pool 12/2356 | I=13_cis_retn[c] | starting core search | 1 independent removal pairs.
+2026-11-29 11:51:17 | I=13_cis_retn[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 11:51:17 | I=13_cis_retn[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 11:51:17 | I=13_cis_retn[c] | starting depth 3/10 | cumulative states=3.
+2026-11-29 11:51:17 | I=13_cis_retn[c] | starting depth 4/10 | cumulative states=6.
+2026-11-29 11:51:17 | I=13_cis_retn[c] | starting depth 5/10 | cumulative states=11.
+2026-11-29 11:51:17 | I=13_cis_retn[c] | starting depth 6/10 | cumulative states=169.
+2026-11-29 11:51:18 | I=13_cis_retn[c] | starting depth 7/10 | cumulative states=5409.
+2026-11-29 11:51:48 | I=13_cis_retn[c] | depth=7 | states=7700/200000 | closures=3040 | cores=0 | unresolved=1740.
+2026-11-29 11:52:18 | I=13_cis_retn[c] | depth=7 | states=10073/200000 | closures=4976 | cores=0 | unresolved=3579.
+2026-11-29 11:52:48 | I=13_cis_retn[c] | depth=7 | states=12628/200000 | closures=6944 | cores=0 | unresolved=5405.
+2026-11-29 11:53:18 | I=13_cis_retn[c] | depth=7 | states=15009/200000 | closures=8928 | cores=0 | unresolved=7188.
+2026-11-29 11:53:49 | I=13_cis_retn[c] | depth=7 | states=17536/200000 | closures=10780 | cores=0 | unresolved=8986.
+2026-11-29 11:54:19 | I=13_cis_retn[c] | depth=7 | states=19939/200000 | closures=12720 | cores=0 | unresolved=10780.
+2026-11-29 11:54:49 | I=13_cis_retn[c] | depth=7 | states=22161/200000 | closures=14576 | cores=0 | unresolved=12591.
+2026-11-29 11:55:19 | I=13_cis_retn[c] | depth=7 | states=24736/200000 | closures=16512 | cores=0 | unresolved=14383.
+2026-11-29 11:55:49 | I=13_cis_retn[c] | depth=7 | states=27129/200000 | closures=18496 | cores=0 | unresolved=16216.
+2026-11-29 11:56:19 | I=13_cis_retn[c] | depth=7 | states=29413/200000 | closures=20352 | cores=0 | unresolved=18029.
+2026-11-29 11:56:50 | I=13_cis_retn[c] | depth=7 | states=31966/200000 | closures=22320 | cores=0 | unresolved=19855.
+2026-11-29 11:57:20 | I=13_cis_retn[c] | depth=7 | states=34304/200000 | closures=24262 | cores=0 | unresolved=21652.
+2026-11-29 11:57:50 | I=13_cis_retn[c] | depth=7 | states=36672/200000 | closures=26126 | cores=0 | unresolved=23478.
+2026-11-29 11:58:20 | I=13_cis_retn[c] | depth=7 | states=39101/200000 | closures=28064 | cores=0 | unresolved=25268.
+2026-11-29 11:58:50 | I=13_cis_retn[c] | depth=7 | states=41505/200000 | closures=29984 | cores=0 | unresolved=27072.
+2026-11-29 11:59:20 | I=13_cis_retn[c] | depth=7 | states=44254/200000 | closures=31936 | cores=0 | unresolved=28841.
+2026-11-29 11:59:50 | I=13_cis_retn[c] | depth=7 | states=46614/200000 | closures=33888 | cores=0 | unresolved=30617.
+2026-11-29 12:00:20 | I=13_cis_retn[c] | depth=7 | states=48847/200000 | closures=35712 | cores=0 | unresolved=32381.
+2026-11-29 12:00:51 | I=13_cis_retn[c] | depth=7 | states=51326/200000 | closures=37616 | cores=0 | unresolved=34144.
+2026-11-29 12:01:21 | I=13_cis_retn[c] | depth=7 | states=53504/200000 | closures=39412 | cores=0 | unresolved=35795.
+2026-11-29 12:01:51 | I=13_cis_retn[c] | depth=7 | states=56256/200000 | closures=41278 | cores=0 | unresolved=37546.
+2026-11-29 12:02:21 | I=13_cis_retn[c] | depth=7 | states=58721/200000 | closures=43248 | cores=0 | unresolved=39244.
+2026-11-29 12:02:51 | I=13_cis_retn[c] | depth=7 | states=61227/200000 | closures=45280 | cores=0 | unresolved=40991.
+2026-11-29 12:03:21 | I=13_cis_retn[c] | depth=7 | states=63591/200000 | closures=47120 | cores=0 | unresolved=42733.
+2026-11-29 12:03:51 | I=13_cis_retn[c] | depth=7 | states=65920/200000 | closures=49013 | cores=0 | unresolved=44485.
+2026-11-29 12:04:21 | I=13_cis_retn[c] | depth=7 | states=68084/200000 | closures=50800 | cores=0 | unresolved=46232.
+2026-11-29 12:04:52 | I=13_cis_retn[c] | depth=7 | states=70649/200000 | closures=52736 | cores=0 | unresolved=48025.
+2026-11-29 12:05:22 | I=13_cis_retn[c] | depth=7 | states=72956/200000 | closures=54672 | cores=0 | unresolved=49814.
+2026-11-29 12:05:52 | I=13_cis_retn[c] | depth=7 | states=75277/200000 | closures=56512 | cores=0 | unresolved=51617.
+2026-11-29 12:06:22 | I=13_cis_retn[c] | depth=7 | states=77733/200000 | closures=58448 | cores=0 | unresolved=53403.
+2026-11-29 12:06:52 | I=13_cis_retn[c] | depth=7 | states=80850/200000 | closures=60352 | cores=0 | unresolved=55217.
+2026-11-29 12:07:22 | I=13_cis_retn[c] | depth=7 | states=83380/200000 | closures=62256 | cores=0 | unresolved=57024.
+2026-11-29 12:07:52 | I=13_cis_retn[c] | depth=7 | states=85834/200000 | closures=64272 | cores=0 | unresolved=58859.
+2026-11-29 12:08:22 | I=13_cis_retn[c] | depth=7 | states=88107/200000 | closures=66144 | cores=0 | unresolved=60673.
+2026-11-29 12:08:52 | I=13_cis_retn[c] | depth=7 | states=90798/200000 | closures=68192 | cores=0 | unresolved=62522.
+2026-11-29 12:09:22 | I=13_cis_retn[c] | depth=7 | states=93184/200000 | closures=70173 | cores=0 | unresolved=64356.
+2026-11-29 12:09:53 | I=13_cis_retn[c] | depth=7 | states=95597/200000 | closures=72080 | cores=0 | unresolved=66213.
+2026-11-29 12:10:23 | I=13_cis_retn[c] | depth=7 | states=98176/200000 | closures=74059 | cores=0 | unresolved=68050.
+2026-11-29 12:10:53 | I=13_cis_retn[c] | depth=7 | states=100595/200000 | closures=76064 | cores=0 | unresolved=69905.
+2026-11-29 12:11:23 | I=13_cis_retn[c] | depth=7 | states=103079/200000 | closures=77952 | cores=0 | unresolved=71738.
+2026-11-29 12:11:53 | I=13_cis_retn[c] | depth=7 | states=105666/200000 | closures=79952 | cores=0 | unresolved=73587.
+2026-11-29 12:12:23 | I=13_cis_retn[c] | depth=7 | states=108145/200000 | closures=81984 | cores=0 | unresolved=75414.
+2026-11-29 12:12:53 | I=13_cis_retn[c] | depth=7 | states=110581/200000 | closures=83888 | cores=0 | unresolved=77278.
+2026-11-29 12:13:23 | I=13_cis_retn[c] | depth=7 | states=113014/200000 | closures=85856 | cores=0 | unresolved=79101.
+2026-11-29 12:13:53 | I=13_cis_retn[c] | depth=7 | states=115292/200000 | closures=87760 | cores=0 | unresolved=80964.
+2026-11-29 12:14:23 | I=13_cis_retn[c] | depth=7 | states=117927/200000 | closures=89744 | cores=0 | unresolved=82805.
+2026-11-29 12:14:53 | I=13_cis_retn[c] | depth=7 | states=120352/200000 | closures=91744 | cores=0 | unresolved=84657.
+2026-11-29 12:15:24 | I=13_cis_retn[c] | depth=7 | states=122651/200000 | closures=93632 | cores=0 | unresolved=86503.
+2026-11-29 12:15:54 | I=13_cis_retn[c] | depth=7 | states=125297/200000 | closures=95632 | cores=0 | unresolved=88359.
+2026-11-29 12:16:24 | I=13_cis_retn[c] | depth=7 | states=127671/200000 | closures=97616 | cores=0 | unresolved=90195.
+2026-11-29 12:16:54 | I=13_cis_retn[c] | depth=7 | states=130029/200000 | closures=99520 | cores=0 | unresolved=92057.
+2026-11-29 12:17:24 | I=13_cis_retn[c] | depth=7 | states=132582/200000 | closures=101488 | cores=0 | unresolved=93880.
+2026-11-29 12:17:54 | I=13_cis_retn[c] | depth=7 | states=134984/200000 | closures=103488 | cores=0 | unresolved=95733.
+2026-11-29 12:18:24 | I=13_cis_retn[c] | depth=7 | states=137359/200000 | closures=105360 | cores=0 | unresolved=97567.
+2026-11-29 12:18:54 | I=13_cis_retn[c] | depth=7 | states=139859/200000 | closures=107360 | cores=0 | unresolved=99419.
+2026-11-29 12:19:24 | I=13_cis_retn[c] | depth=7 | states=142080/200000 | closures=109230 | cores=0 | unresolved=101252.
+2026-11-29 12:19:55 | I=13_cis_retn[c] | depth=7 | states=144737/200000 | closures=111232 | cores=0 | unresolved=103104.
+2026-11-29 12:20:25 | I=13_cis_retn[c] | depth=7 | states=147153/200000 | closures=113216 | cores=0 | unresolved=104943.
+2026-11-29 12:20:55 | I=13_cis_retn[c] | depth=7 | states=149454/200000 | closures=115120 | cores=0 | unresolved=106806.
+2026-11-29 12:21:25 | I=13_cis_retn[c] | depth=7 | states=152064/200000 | closures=117092 | cores=0 | unresolved=108635.
+2026-11-29 12:21:55 | I=13_cis_retn[c] | depth=7 | states=154490/200000 | closures=119104 | cores=0 | unresolved=110498.
+2026-11-29 12:22:25 | I=13_cis_retn[c] | depth=7 | states=156794/200000 | closures=120976 | cores=0 | unresolved=112327.
+2026-11-29 12:22:55 | I=13_cis_retn[c] | depth=7 | states=159379/200000 | closures=122976 | cores=0 | unresolved=114185.
+2026-11-29 12:23:25 | I=13_cis_retn[c] | depth=7 | states=161790/200000 | closures=124960 | cores=0 | unresolved=116020.
+2026-11-29 12:23:55 | I=13_cis_retn[c] | depth=7 | states=164160/200000 | closures=126847 | cores=0 | unresolved=117871.
+2026-11-29 12:24:26 | I=13_cis_retn[c] | depth=7 | states=166663/200000 | closures=128832 | cores=0 | unresolved=119705.
+2026-11-29 12:24:56 | I=13_cis_retn[c] | depth=7 | states=169081/200000 | closures=130832 | cores=0 | unresolved=121560.
+2026-11-29 12:25:26 | I=13_cis_retn[c] | depth=7 | states=171506/200000 | closures=132704 | cores=0 | unresolved=123391.
+2026-11-29 12:25:56 | I=13_cis_retn[c] | depth=7 | states=173989/200000 | closures=134720 | cores=0 | unresolved=125261.
+2026-11-29 12:26:26 | I=13_cis_retn[c] | depth=7 | states=176236/200000 | closures=136592 | cores=0 | unresolved=127093.
+2026-11-29 12:26:56 | I=13_cis_retn[c] | depth=7 | states=178873/200000 | closures=138592 | cores=0 | unresolved=128949.
+2026-11-29 12:27:26 | I=13_cis_retn[c] | depth=7 | states=181251/200000 | closures=140560 | cores=0 | unresolved=130771.
+2026-11-29 12:27:56 | I=13_cis_retn[c] | depth=7 | states=183597/200000 | closures=142464 | cores=0 | unresolved=132632.
+2026-11-29 12:28:26 | I=13_cis_retn[c] | depth=7 | states=186142/200000 | closures=144432 | cores=0 | unresolved=134458.
+2026-11-29 12:28:56 | I=13_cis_retn[c] | depth=7 | states=188574/200000 | closures=146432 | cores=0 | unresolved=136309.
+2026-11-29 12:29:27 | I=13_cis_retn[c] | depth=7 | states=190912/200000 | closures=148293 | cores=0 | unresolved=138134.
+2026-11-29 12:29:57 | I=13_cis_retn[c] | depth=7 | states=193508/200000 | closures=150304 | cores=0 | unresolved=139992.
+2026-11-29 12:30:27 | I=13_cis_retn[c] | depth=7 | states=196018/200000 | closures=152400 | cores=0 | unresolved=141833.
+2026-11-29 12:30:57 | I=13_cis_retn[c] | depth=7 | states=198436/200000 | closures=154288 | cores=0 | unresolved=143681.
+2026-11-29 12:31:16 | I=13_cis_retn[c] | core search finished | cores=0 | depth=6 | states=200000 | assembling.
+2026-11-29 12:31:16 | Coverage saved | 12/2356 pools processed.
+2026-11-29 12:31:16 | Pool 181/2356 | I=3sala[c] | starting core search | 1 independent removal pairs.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 3/10 | cumulative states=2.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 4/10 | cumulative states=3.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 5/10 | cumulative states=4.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 6/10 | cumulative states=5.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 7/10 | cumulative states=6.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 8/10 | cumulative states=7.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 9/10 | cumulative states=8.
+2026-11-29 12:31:16 | I=3sala[c] | starting depth 10/10 | cumulative states=9.
+2026-11-29 12:31:16 | I=3sala[c] | core search finished | cores=0 | depth=10 | states=10 | assembling.
+2026-11-29 12:31:16 | Coverage saved | 181/2356 pools processed.
+2026-11-29 12:31:16 | Pool 283/2356 | I=C04805[c] | starting core search | 1 independent removal pairs.
+2026-11-29 12:31:16 | I=C04805[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 12:31:16 | I=C04805[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 12:31:16 | I=C04805[c] | starting depth 3/10 | cumulative states=4.
+2026-11-29 12:31:16 | I=C04805[c] | starting depth 4/10 | cumulative states=8.
+2026-11-29 12:31:16 | I=C04805[c] | starting depth 5/10 | cumulative states=264.
+2026-11-29 12:31:17 | I=C04805[c] | starting depth 6/10 | cumulative states=2178.
+2026-11-29 12:31:40 | I=C04805[c] | starting depth 7/10 | cumulative states=91812.
+2026-11-29 12:32:10 | I=C04805[c] | depth=7 | states=95936/200000 | closures=46936 | cores=0 | unresolved=2362.
+2026-11-29 12:32:40 | I=C04805[c] | depth=7 | states=100038/200000 | closures=49024 | cores=0 | unresolved=4199.
+2026-11-29 12:33:10 | I=C04805[c] | depth=7 | states=104587/200000 | closures=51360 | cores=0 | unresolved=6047.
+2026-11-29 12:33:40 | I=C04805[c] | depth=7 | states=108672/200000 | closures=53437 | cores=0 | unresolved=7881.
+2026-11-29 12:34:10 | I=C04805[c] | depth=7 | states=112832/200000 | closures=55546 | cores=0 | unresolved=9731.
+2026-11-29 12:34:41 | I=C04805[c] | depth=7 | states=115631/200000 | closures=57504 | cores=0 | unresolved=11580.
+2026-11-29 12:35:11 | I=C04805[c] | depth=7 | states=119766/200000 | closures=59616 | cores=0 | unresolved=13427.
+2026-11-29 12:35:41 | I=C04805[c] | depth=7 | states=123902/200000 | closures=61728 | cores=0 | unresolved=15278.
+2026-11-29 12:36:11 | I=C04805[c] | depth=7 | states=130560/200000 | closures=64410 | cores=0 | unresolved=17109.
+2026-11-29 12:36:41 | I=C04805[c] | depth=7 | states=135808/200000 | closures=66638 | cores=0 | unresolved=18941.
+2026-11-29 12:37:11 | I=C04805[c] | depth=7 | states=139922/200000 | closures=68736 | cores=0 | unresolved=20791.
+2026-11-29 12:37:41 | I=C04805[c] | depth=7 | states=144877/200000 | closures=71296 | cores=0 | unresolved=22621.
+2026-11-29 12:38:11 | I=C04805[c] | depth=7 | states=150434/200000 | closures=73744 | cores=0 | unresolved=24472.
+2026-11-29 12:38:41 | I=C04805[c] | depth=7 | states=156620/200000 | closures=76496 | cores=0 | unresolved=26292.
+2026-11-29 12:39:11 | I=C04805[c] | depth=7 | states=160704/200000 | closures=78601 | cores=0 | unresolved=28156.
+2026-11-29 12:39:42 | I=C04805[c] | depth=7 | states=166848/200000 | closures=81582 | cores=0 | unresolved=29978.
+2026-11-29 12:40:12 | I=C04805[c] | depth=7 | states=174569/200000 | closures=84720 | cores=0 | unresolved=31825.
+2026-11-29 12:40:42 | I=C04805[c] | depth=7 | states=179072/200000 | closures=86923 | cores=0 | unresolved=33667.
+2026-11-29 12:41:12 | I=C04805[c] | depth=7 | states=183918/200000 | closures=89200 | cores=0 | unresolved=35525.
+2026-11-29 12:41:42 | I=C04805[c] | depth=7 | states=189111/200000 | closures=91536 | cores=0 | unresolved=37361.
+2026-11-29 12:42:12 | I=C04805[c] | depth=7 | states=193721/200000 | closures=93904 | cores=0 | unresolved=39221.
+2026-11-29 12:42:42 | I=C04805[c] | depth=7 | states=197857/200000 | closures=96016 | cores=0 | unresolved=41061.
+2026-11-29 12:42:48 | I=C04805[c] | core search finished | cores=0 | depth=6 | states=200000 | assembling.
+2026-11-29 12:42:48 | Coverage saved | 283/2356 pools processed.
+2026-11-29 12:42:48 | Pool 284/2356 | I=C04805[m] | starting core search | 1 independent removal pairs.
+2026-11-29 12:42:48 | I=C04805[m] | starting depth 1/10 | cumulative states=0.
+2026-11-29 12:42:48 | I=C04805[m] | starting depth 2/10 | cumulative states=1.
+2026-11-29 12:42:48 | I=C04805[m] | starting depth 3/10 | cumulative states=4.
+2026-11-29 12:42:48 | I=C04805[m] | starting depth 4/10 | cumulative states=11.
+2026-11-29 12:42:48 | I=C04805[m] | starting depth 5/10 | cumulative states=59.
+2026-11-29 12:42:48 | I=C04805[m] | starting depth 6/10 | cumulative states=333.
+2026-11-29 12:42:50 | I=C04805[m] | starting depth 7/10 | cumulative states=4469.
+2026-11-29 12:43:20 | I=C04805[m] | depth=7 | states=17280/200000 | closures=6219 | cores=0 | unresolved=1566.
+2026-11-29 12:43:50 | I=C04805[m] | depth=7 | states=27307/200000 | closures=9840 | cores=0 | unresolved=3200.
+2026-11-29 12:44:20 | I=C04805[m] | depth=7 | states=31423/200000 | closures=11664 | cores=0 | unresolved=4875.
+2026-11-29 12:44:51 | I=C04805[m] | depth=7 | states=36984/200000 | closures=13712 | cores=0 | unresolved=6605.
+2026-11-29 12:45:21 | I=C04805[m] | depth=7 | states=41503/200000 | closures=15712 | cores=0 | unresolved=8343.
+2026-11-29 12:45:51 | I=C04805[m] | depth=7 | states=46336/200000 | closures=17693 | cores=0 | unresolved=10134.
+2026-11-29 12:46:21 | I=C04805[m] | depth=7 | states=50944/200000 | closures=19741 | cores=0 | unresolved=11905.
+2026-11-29 12:46:51 | I=C04805[m] | depth=7 | states=56481/200000 | closures=22336 | cores=0 | unresolved=13711.
+2026-11-29 12:47:21 | I=C04805[m] | depth=7 | states=61312/200000 | closures=24329 | cores=0 | unresolved=15522.
+2026-11-29 12:47:51 | I=C04805[m] | depth=7 | states=65982/200000 | closures=26416 | cores=0 | unresolved=17372.
+2026-11-29 12:48:21 | I=C04805[m] | depth=7 | states=70644/200000 | closures=28496 | cores=0 | unresolved=19190.
+2026-11-29 12:48:51 | I=C04805[m] | depth=7 | states=82321/200000 | closures=33552 | cores=0 | unresolved=20961.
+2026-11-29 12:49:22 | I=C04805[m] | depth=7 | states=106811/200000 | closures=44688 | cores=0 | unresolved=22624.
+2026-11-29 12:49:52 | I=C04805[m] | depth=7 | states=120256/200000 | closures=50589 | cores=0 | unresolved=24388.
+2026-11-29 12:50:22 | I=C04805[m] | depth=7 | states=150759/200000 | closures=65264 | cores=0 | unresolved=25938.
+2026-11-29 12:50:52 | I=C04805[m] | depth=7 | states=155580/200000 | closures=67424 | cores=0 | unresolved=27813.
+2026-11-29 12:51:22 | I=C04805[m] | depth=7 | states=160502/200000 | closures=69456 | cores=0 | unresolved=29659.
+2026-11-29 12:51:52 | I=C04805[m] | depth=7 | states=165047/200000 | closures=71472 | cores=0 | unresolved=31518.
+2026-11-29 12:52:22 | I=C04805[m] | depth=7 | states=169751/200000 | closures=73568 | cores=0 | unresolved=33355.
+2026-11-29 12:52:53 | I=C04805[m] | depth=7 | states=174702/200000 | closures=75616 | cores=0 | unresolved=35219.
+2026-11-29 12:53:23 | I=C04805[m] | depth=7 | states=179218/200000 | closures=77616 | cores=0 | unresolved=37060.
+2026-11-29 12:53:53 | I=C04805[m] | depth=7 | states=185295/200000 | closures=80224 | cores=0 | unresolved=38912.
+2026-11-29 12:54:23 | I=C04805[m] | depth=7 | states=191484/200000 | closures=82816 | cores=0 | unresolved=40747.
+2026-11-29 12:54:35 | I=C04805[m] | starting depth 8/10 | cumulative states=194694.
+2026-11-29 12:55:05 | I=C04805[m] | depth=8 | states=199862/200000 | closures=85904 | cores=0 | unresolved=43343.
+2026-11-29 12:55:06 | I=C04805[m] | core search finished | cores=0 | depth=7 | states=200000 | assembling.
+2026-11-29 12:55:06 | Coverage saved | 284/2356 pools processed.
+2026-11-29 12:55:06 | Pool 336/2356 | I=CE2084[c] | starting core search | 1 independent removal pairs.
+2026-11-29 12:55:06 | I=CE2084[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 12:55:06 | I=CE2084[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 12:55:06 | I=CE2084[c] | starting depth 3/10 | cumulative states=5.
+2026-11-29 12:55:06 | I=CE2084[c] | starting depth 4/10 | cumulative states=11.
+2026-11-29 12:55:06 | I=CE2084[c] | starting depth 5/10 | cumulative states=158.
+2026-11-29 12:55:06 | I=CE2084[c] | starting depth 6/10 | cumulative states=3840.
+2026-11-29 12:55:09 | I=CE2084[c] | starting depth 7/10 | cumulative states=59794.
+2026-11-29 12:55:23 | I=CE2084[c] | core search finished | cores=0 | depth=6 | states=200000 | assembling.
+2026-11-29 12:55:24 | Coverage saved | 336/2356 pools processed.
+2026-11-29 12:55:24 | Pool 337/2356 | I=CE2084[m] | starting core search | 1 independent removal pairs.
+2026-11-29 12:55:24 | I=CE2084[m] | starting depth 1/10 | cumulative states=0.
+2026-11-29 12:55:24 | I=CE2084[m] | starting depth 2/10 | cumulative states=1.
+2026-11-29 12:55:24 | I=CE2084[m] | starting depth 3/10 | cumulative states=4.
+2026-11-29 12:55:24 | I=CE2084[m] | starting depth 4/10 | cumulative states=9.
+2026-11-29 12:55:24 | I=CE2084[m] | starting depth 5/10 | cumulative states=38.
+2026-11-29 12:55:24 | I=CE2084[m] | starting depth 6/10 | cumulative states=240.
+2026-11-29 12:55:24 | I=CE2084[m] | starting depth 7/10 | cumulative states=1372.
+2026-11-29 12:55:25 | I=CE2084[m] | starting depth 8/10 | cumulative states=15398.
+2026-11-29 12:55:42 | I=CE2084[m] | core search finished | cores=0 | depth=7 | states=200000 | assembling.
+2026-11-29 12:55:42 | Coverage saved | 337/2356 pools processed.
+2026-11-29 12:55:42 | Pool 482/2356 | I=CE5178[c] | starting core search | 1 independent removal pairs.
+2026-11-29 12:55:42 | I=CE5178[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 12:55:42 | I=CE5178[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 12:55:42 | I=CE5178[c] | starting depth 3/10 | cumulative states=5.
+2026-11-29 12:55:42 | I=CE5178[c] | starting depth 4/10 | cumulative states=11.
+2026-11-29 12:55:42 | I=CE5178[c] | starting depth 5/10 | cumulative states=158.
+2026-11-29 12:55:42 | I=CE5178[c] | starting depth 6/10 | cumulative states=3684.
+2026-11-29 12:55:44 | I=CE5178[c] | starting depth 7/10 | cumulative states=58911.
+2026-11-29 12:56:00 | I=CE5178[c] | core search finished | cores=0 | depth=6 | states=200000 | assembling.
+2026-11-29 12:56:00 | Coverage saved | 482/2356 pools processed.
+2026-11-29 12:56:00 | Pool 1025/2356 | I=amet[c] | starting core search | 1 independent removal pairs.
+2026-11-29 12:56:00 | I=amet[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 12:56:00 | I=amet[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 12:56:00 | I=amet[c] | starting depth 3/10 | cumulative states=24.
+2026-11-29 12:56:00 | I=amet[c] | starting depth 4/10 | cumulative states=83.
+2026-11-29 12:56:00 | I=amet[c] | starting depth 5/10 | cumulative states=279.
+2026-11-29 12:56:00 | I=amet[c] | starting depth 6/10 | cumulative states=792.
+2026-11-29 12:56:00 | I=amet[c] | starting depth 7/10 | cumulative states=1993.
+2026-11-29 12:56:11 | I=amet[c] | starting depth 8/10 | cumulative states=38661.
+2026-11-29 12:56:41 | I=amet[c] | depth=8 | states=78565/200000 | closures=154000 | cores=368 | unresolved=1235.
+2026-11-29 12:57:11 | I=amet[c] | depth=8 | states=94848/200000 | closures=189517 | cores=368 | unresolved=2769.
+2026-11-29 12:57:42 | I=amet[c] | depth=8 | states=113243/200000 | closures=231200 | cores=368 | unresolved=4217.
+2026-11-29 12:58:12 | I=amet[c] | depth=8 | states=149568/200000 | closures=299391 | cores=368 | unresolved=5464.
+2026-11-29 12:58:42 | I=amet[c] | depth=8 | states=166739/200000 | closures=336864 | cores=368 | unresolved=6979.
+2026-11-29 12:59:12 | I=amet[c] | depth=8 | states=186092/200000 | closures=380576 | cores=368 | unresolved=8452.
+2026-11-29 12:59:18 | I=amet[c] | core search finished | cores=368 | depth=7 | states=200000 | assembling.
+2026-11-29 12:59:19 | Coverage saved | 1025/2356 pools processed.
+2026-11-29 12:59:19 | Pool 1134/2356 | I=cdp[c] | starting core search | 1 independent removal pairs.
+2026-11-29 12:59:19 | I=cdp[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 12:59:19 | I=cdp[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 12:59:19 | I=cdp[c] | starting depth 3/10 | cumulative states=22.
+2026-11-29 12:59:19 | I=cdp[c] | starting depth 4/10 | cumulative states=66.
+2026-11-29 12:59:19 | I=cdp[c] | starting depth 5/10 | cumulative states=1198.
+2026-11-29 12:59:19 | I=cdp[c] | starting depth 6/10 | cumulative states=4347.
+2026-11-29 12:59:49 | I=cdp[c] | depth=6 | states=30501/200000 | closures=31616 | cores=235 | unresolved=1482.
+2026-11-29 13:00:10 | I=cdp[c] | starting depth 7/10 | cumulative states=46250.
+2026-11-29 13:00:40 | I=cdp[c] | depth=7 | states=82111/200000 | closures=77760 | cores=390 | unresolved=4026.
+2026-11-29 13:01:10 | I=cdp[c] | depth=7 | states=100932/200000 | closures=97088 | cores=461 | unresolved=5693.
+2026-11-29 13:01:40 | I=cdp[c] | depth=7 | states=123786/200000 | closures=121360 | cores=503 | unresolved=7236.
+2026-11-29 13:02:10 | I=cdp[c] | depth=7 | states=157168/200000 | closures=151248 | cores=528 | unresolved=8756.
+2026-11-29 13:02:40 | I=cdp[c] | depth=7 | states=180036/200000 | closures=175408 | cores=562 | unresolved=10034.
+2026-11-29 13:02:58 | I=cdp[c] | core search finished | cores=624 | depth=6 | states=200000 | assembling.
+2026-11-29 13:02:58 | Coverage saved | 1134/2356 pools processed.
+2026-11-29 13:02:58 | Pool 1167/2356 | I=coa[m] | starting core search | 150 independent removal pairs.
+2026-11-29 13:02:58 | I=coa[m] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:02:58 | I=coa[m] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:02:58 | I=coa[m] | starting depth 3/10 | cumulative states=379.
+2026-11-29 13:02:59 | I=coa[m] | starting depth 4/10 | cumulative states=1563.
+2026-11-29 13:03:29 | I=coa[m] | depth=4 | states=17898/200000 | closures=253424 | cores=21 | unresolved=435.
+2026-11-29 13:03:59 | I=coa[m] | depth=4 | states=24957/200000 | closures=342960 | cores=21 | unresolved=1738.
+2026-11-29 13:04:29 | I=coa[m] | depth=4 | states=29059/200000 | closures=397792 | cores=24 | unresolved=3312.
+2026-11-29 13:04:59 | I=coa[m] | depth=4 | states=56740/200000 | closures=749840 | cores=32 | unresolved=3312.
+2026-11-29 13:05:29 | I=coa[m] | depth=4 | states=83726/200000 | closures=1074048 | cores=32 | unresolved=3312.
+2026-11-29 13:05:59 | I=coa[m] | depth=4 | states=114538/200000 | closures=1416816 | cores=32 | unresolved=3312.
+2026-11-29 13:06:29 | I=coa[m] | depth=4 | states=129408/200000 | closures=1556719 | cores=50 | unresolved=4263.
+2026-11-29 13:06:59 | I=coa[m] | depth=4 | states=137325/200000 | closures=1634288 | cores=50 | unresolved=5673.
+2026-11-29 13:07:29 | I=coa[m] | depth=4 | states=141348/200000 | closures=1673344 | cores=50 | unresolved=7285.
+2026-11-29 13:07:59 | I=coa[m] | depth=4 | states=148255/200000 | closures=1741952 | cores=50 | unresolved=8763.
+2026-11-29 13:08:29 | I=coa[m] | depth=4 | states=157872/200000 | closures=1831968 | cores=50 | unresolved=10122.
+2026-11-29 13:08:59 | I=coa[m] | depth=4 | states=164186/200000 | closures=1885984 | cores=50 | unresolved=11717.
+2026-11-29 13:09:30 | I=coa[m] | depth=4 | states=176931/200000 | closures=1996976 | cores=50 | unresolved=12925.
+2026-11-29 13:10:00 | I=coa[m] | depth=4 | states=182293/200000 | closures=2042560 | cores=50 | unresolved=14521.
+2026-11-29 13:10:30 | I=coa[m] | depth=4 | states=192193/200000 | closures=2126544 | cores=50 | unresolved=15915.
+2026-11-29 13:11:00 | I=coa[m] | depth=4 | states=198134/200000 | closures=2177168 | cores=50 | unresolved=17506.
+2026-11-29 13:11:09 | I=coa[m] | core search finished | cores=50 | depth=3 | states=200000 | assembling.
+2026-11-29 13:11:09 | Coverage saved | 1167/2356 pools processed.
+2026-11-29 13:11:09 | Pool 1169/2356 | I=coa[x] | starting core search | 36 independent removal pairs.
+2026-11-29 13:11:09 | I=coa[x] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:11:09 | I=coa[x] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:11:10 | I=coa[x] | starting depth 3/10 | cumulative states=56.
+2026-11-29 13:11:10 | I=coa[x] | starting depth 4/10 | cumulative states=196.
+2026-11-29 13:11:11 | I=coa[x] | starting depth 5/10 | cumulative states=6276.
+2026-11-29 13:11:41 | I=coa[x] | depth=5 | states=20800/200000 | closures=23560 | cores=41 | unresolved=1495.
+2026-11-29 13:11:51 | I=coa[x] | starting depth 6/10 | cumulative states=30608.
+2026-11-29 13:12:21 | I=coa[x] | depth=6 | states=59443/200000 | closures=42384 | cores=47 | unresolved=3624.
+2026-11-29 13:12:31 | I=coa[x] | starting depth 7/10 | cumulative states=85982.
+2026-11-29 13:13:01 | I=coa[x] | depth=7 | states=127697/200000 | closures=60256 | cores=48 | unresolved=5796.
+2026-11-29 13:13:22 | I=coa[x] | core search finished | cores=48 | depth=6 | states=200000 | assembling.
+2026-11-29 13:13:22 | Coverage saved | 1169/2356 pools processed.
+2026-11-29 13:13:22 | Pool 1203/2356 | I=cys_L[c] | starting core search | 17 independent removal pairs.
+2026-11-29 13:13:22 | I=cys_L[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:13:22 | I=cys_L[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:13:22 | I=cys_L[c] | starting depth 3/10 | cumulative states=12.
+2026-11-29 13:13:22 | I=cys_L[c] | starting depth 4/10 | cumulative states=34.
+2026-11-29 13:13:22 | I=cys_L[c] | starting depth 5/10 | cumulative states=820.
+2026-11-29 13:13:31 | I=cys_L[c] | starting depth 6/10 | cumulative states=18204.
+2026-11-29 13:14:02 | I=cys_L[c] | depth=6 | states=123125/200000 | closures=67344 | cores=0 | unresolved=1039.
+2026-11-29 13:14:32 | I=cys_L[c] | depth=6 | states=125618/200000 | closures=69456 | cores=0 | unresolved=2838.
+2026-11-29 13:15:02 | I=cys_L[c] | depth=6 | states=128448/200000 | closures=71676 | cores=0 | unresolved=4646.
+2026-11-29 13:15:32 | I=cys_L[c] | depth=6 | states=131042/200000 | closures=73840 | cores=0 | unresolved=6462.
+2026-11-29 13:16:02 | I=cys_L[c] | depth=6 | states=133586/200000 | closures=75984 | cores=0 | unresolved=8288.
+2026-11-29 13:16:32 | I=cys_L[c] | depth=6 | states=136805/200000 | closures=78672 | cores=0 | unresolved=10073.
+2026-11-29 13:17:02 | I=cys_L[c] | depth=6 | states=139818/200000 | closures=81056 | cores=0 | unresolved=11883.
+2026-11-29 13:17:32 | I=cys_L[c] | depth=6 | states=142336/200000 | closures=83174 | cores=0 | unresolved=13678.
+2026-11-29 13:18:02 | I=cys_L[c] | depth=6 | states=144896/200000 | closures=85320 | cores=0 | unresolved=15492.
+2026-11-29 13:18:33 | I=cys_L[c] | depth=6 | states=148579/200000 | closures=88224 | cores=0 | unresolved=17262.
+2026-11-29 13:19:03 | I=cys_L[c] | depth=6 | states=151712/200000 | closures=90688 | cores=0 | unresolved=19075.
+2026-11-29 13:19:33 | I=cys_L[c] | depth=6 | states=154529/200000 | closures=92896 | cores=0 | unresolved=20866.
+2026-11-29 13:20:03 | I=cys_L[c] | depth=6 | states=157071/200000 | closures=95040 | cores=0 | unresolved=22685.
+2026-11-29 13:20:33 | I=cys_L[c] | depth=6 | states=160533/200000 | closures=97600 | cores=0 | unresolved=24494.
+2026-11-29 13:21:03 | I=cys_L[c] | depth=6 | states=163143/200000 | closures=99744 | cores=0 | unresolved=26319.
+2026-11-29 13:21:33 | I=cys_L[c] | depth=6 | states=166965/200000 | closures=102432 | cores=0 | unresolved=28098.
+2026-11-29 13:22:03 | I=cys_L[c] | depth=6 | states=169513/200000 | closures=104576 | cores=0 | unresolved=29916.
+2026-11-29 13:22:34 | I=cys_L[c] | depth=6 | states=172542/200000 | closures=106944 | cores=0 | unresolved=31722.
+2026-11-29 13:23:04 | I=cys_L[c] | depth=6 | states=175134/200000 | closures=109152 | cores=0 | unresolved=33540.
+2026-11-29 13:23:34 | I=cys_L[c] | depth=6 | states=177842/200000 | closures=111440 | cores=0 | unresolved=35344.
+2026-11-29 13:24:04 | I=cys_L[c] | depth=6 | states=180693/200000 | closures=113680 | cores=0 | unresolved=37171.
+2026-11-29 13:24:34 | I=cys_L[c] | depth=6 | states=183313/200000 | closures=115888 | cores=0 | unresolved=38969.
+2026-11-29 13:25:04 | I=cys_L[c] | depth=6 | states=185892/200000 | closures=118048 | cores=0 | unresolved=40799.
+2026-11-29 13:25:34 | I=cys_L[c] | depth=6 | states=188403/200000 | closures=120176 | cores=0 | unresolved=42609.
+2026-11-29 13:26:05 | I=cys_L[c] | depth=6 | states=191130/200000 | closures=122480 | cores=0 | unresolved=44428.
+2026-11-29 13:26:35 | I=cys_L[c] | depth=6 | states=193960/200000 | closures=124704 | cores=0 | unresolved=46235.
+2026-11-29 13:27:05 | I=cys_L[c] | depth=6 | states=198702/200000 | closures=128688 | cores=0 | unresolved=47995.
+2026-11-29 13:27:21 | I=cys_L[c] | core search finished | cores=0 | depth=5 | states=200000 | assembling.
+2026-11-29 13:27:21 | Coverage saved | 1203/2356 pools processed.
+2026-11-29 13:27:21 | Pool 1427/2356 | I=frdp[c] | starting core search | 2 independent removal pairs.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 3/10 | cumulative states=5.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 4/10 | cumulative states=9.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 5/10 | cumulative states=16.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 6/10 | cumulative states=24.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 7/10 | cumulative states=32.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 8/10 | cumulative states=40.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 9/10 | cumulative states=48.
+2026-11-29 13:27:21 | I=frdp[c] | starting depth 10/10 | cumulative states=56.
+2026-11-29 13:27:21 | I=frdp[c] | core search finished | cores=1 | depth=10 | states=64 | assembling.
+2026-11-29 13:27:21 | Coverage saved | 1427/2356 pools processed.
+2026-11-29 13:27:21 | Pool 1531/2356 | I=gthrd[c] | starting core search | 40 independent removal pairs.
+2026-11-29 13:27:21 | I=gthrd[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:27:21 | I=gthrd[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:27:21 | I=gthrd[c] | starting depth 3/10 | cumulative states=20.
+2026-11-29 13:27:21 | I=gthrd[c] | starting depth 4/10 | cumulative states=51.
+2026-11-29 13:27:22 | I=gthrd[c] | starting depth 5/10 | cumulative states=1916.
+2026-11-29 13:27:34 | I=gthrd[c] | starting depth 6/10 | cumulative states=27887.
+2026-11-29 13:28:04 | I=gthrd[c] | depth=6 | states=49246/200000 | closures=41920 | cores=0 | unresolved=1568.
+2026-11-29 13:28:35 | I=gthrd[c] | depth=6 | states=51641/200000 | closures=43984 | cores=0 | unresolved=3336.
+2026-11-29 13:29:05 | I=gthrd[c] | depth=6 | states=54134/200000 | closures=46096 | cores=0 | unresolved=5121.
+2026-11-29 13:29:35 | I=gthrd[c] | depth=6 | states=56542/200000 | closures=48176 | cores=0 | unresolved=6902.
+2026-11-29 13:30:05 | I=gthrd[c] | depth=6 | states=59184/200000 | closures=50448 | cores=0 | unresolved=8703.
+2026-11-29 13:30:35 | I=gthrd[c] | depth=6 | states=61925/200000 | closures=52640 | cores=0 | unresolved=10490.
+2026-11-29 13:31:05 | I=gthrd[c] | depth=6 | states=64384/200000 | closures=54747 | cores=0 | unresolved=12296.
+2026-11-29 13:31:35 | I=gthrd[c] | depth=6 | states=67007/200000 | closures=57008 | cores=0 | unresolved=14095.
+2026-11-29 13:32:05 | I=gthrd[c] | depth=6 | states=70063/200000 | closures=59440 | cores=0 | unresolved=15888.
+2026-11-29 13:32:35 | I=gthrd[c] | depth=6 | states=73056/200000 | closures=61632 | cores=0 | unresolved=17677.
+2026-11-29 13:33:06 | I=gthrd[c] | depth=6 | states=75545/200000 | closures=63760 | cores=0 | unresolved=19502.
+2026-11-29 13:33:36 | I=gthrd[c] | depth=6 | states=77995/200000 | closures=65872 | cores=0 | unresolved=21313.
+2026-11-29 13:34:06 | I=gthrd[c] | depth=6 | states=81324/200000 | closures=68240 | cores=0 | unresolved=23108.
+2026-11-29 13:34:36 | I=gthrd[c] | depth=6 | states=84062/200000 | closures=70432 | cores=0 | unresolved=24893.
+2026-11-29 13:35:06 | I=gthrd[c] | depth=6 | states=87057/200000 | closures=72560 | cores=0 | unresolved=26709.
+2026-11-29 13:35:36 | I=gthrd[c] | depth=6 | states=89777/200000 | closures=74672 | cores=0 | unresolved=28518.
+2026-11-29 13:36:06 | I=gthrd[c] | depth=6 | states=92750/200000 | closures=77184 | cores=0 | unresolved=30319.
+2026-11-29 13:36:36 | I=gthrd[c] | depth=6 | states=95325/200000 | closures=79312 | cores=0 | unresolved=32135.
+2026-11-29 13:37:07 | I=gthrd[c] | depth=6 | states=97812/200000 | closures=81440 | cores=0 | unresolved=33960.
+2026-11-29 13:37:37 | I=gthrd[c] | depth=6 | states=102428/200000 | closures=85376 | cores=0 | unresolved=35718.
+2026-11-29 13:38:07 | I=gthrd[c] | depth=6 | states=104896/200000 | closures=87500 | cores=0 | unresolved=37538.
+2026-11-29 13:38:37 | I=gthrd[c] | depth=6 | states=107712/200000 | closures=89852 | cores=0 | unresolved=39331.
+2026-11-29 13:39:07 | I=gthrd[c] | depth=6 | states=110296/200000 | closures=91984 | cores=0 | unresolved=41147.
+2026-11-29 13:39:37 | I=gthrd[c] | depth=6 | states=112760/200000 | closures=94096 | cores=0 | unresolved=42958.
+2026-11-29 13:40:08 | I=gthrd[c] | depth=6 | states=115304/200000 | closures=96304 | cores=0 | unresolved=44787.
+2026-11-29 13:40:38 | I=gthrd[c] | depth=6 | states=118034/200000 | closures=98624 | cores=0 | unresolved=46595.
+2026-11-29 13:41:08 | I=gthrd[c] | depth=6 | states=120734/200000 | closures=100816 | cores=0 | unresolved=48424.
+2026-11-29 13:41:38 | I=gthrd[c] | depth=6 | states=123200/200000 | closures=102926 | cores=0 | unresolved=50234.
+2026-11-29 13:42:08 | I=gthrd[c] | depth=6 | states=125668/200000 | closures=105056 | cores=0 | unresolved=52059.
+2026-11-29 13:42:38 | I=gthrd[c] | depth=6 | states=128471/200000 | closures=107488 | cores=0 | unresolved=53852.
+2026-11-29 13:43:08 | I=gthrd[c] | depth=6 | states=131211/200000 | closures=109728 | cores=0 | unresolved=55666.
+2026-11-29 13:43:38 | I=gthrd[c] | depth=6 | states=133673/200000 | closures=111840 | cores=0 | unresolved=57482.
+2026-11-29 13:44:09 | I=gthrd[c] | depth=6 | states=136747/200000 | closures=114368 | cores=0 | unresolved=59295.
+2026-11-29 13:44:39 | I=gthrd[c] | depth=6 | states=139194/200000 | closures=116480 | cores=0 | unresolved=61104.
+2026-11-29 13:45:09 | I=gthrd[c] | depth=6 | states=142449/200000 | closures=119104 | cores=0 | unresolved=62914.
+2026-11-29 13:45:39 | I=gthrd[c] | depth=6 | states=145152/200000 | closures=121327 | cores=0 | unresolved=64725.
+2026-11-29 13:46:09 | I=gthrd[c] | depth=6 | states=147628/200000 | closures=123456 | cores=0 | unresolved=66553.
+2026-11-29 13:46:39 | I=gthrd[c] | depth=6 | states=150075/200000 | closures=125568 | cores=0 | unresolved=68364.
+2026-11-29 13:47:09 | I=gthrd[c] | depth=6 | states=153535/200000 | closures=128192 | cores=0 | unresolved=70161.
+2026-11-29 13:47:39 | I=gthrd[c] | depth=6 | states=156265/200000 | closures=130464 | cores=0 | unresolved=71962.
+2026-11-29 13:48:09 | I=gthrd[c] | depth=6 | states=159296/200000 | closures=132845 | cores=0 | unresolved=73775.
+2026-11-29 13:48:40 | I=gthrd[c] | depth=6 | states=161920/200000 | closures=135113 | cores=0 | unresolved=75575.
+2026-11-29 13:49:10 | I=gthrd[c] | depth=6 | states=177947/200000 | closures=141616 | cores=0 | unresolved=77210.
+2026-11-29 13:49:40 | I=gthrd[c] | depth=6 | states=180645/200000 | closures=143952 | cores=0 | unresolved=79011.
+2026-11-29 13:50:10 | I=gthrd[c] | depth=6 | states=183859/200000 | closures=146736 | cores=0 | unresolved=80828.
+2026-11-29 13:50:40 | I=gthrd[c] | depth=6 | states=186878/200000 | closures=149184 | cores=0 | unresolved=82631.
+2026-11-29 13:51:10 | I=gthrd[c] | depth=6 | states=189961/200000 | closures=151856 | cores=0 | unresolved=84435.
+2026-11-29 13:51:40 | I=gthrd[c] | depth=6 | states=193146/200000 | closures=154448 | cores=0 | unresolved=86219.
+2026-11-29 13:52:10 | I=gthrd[c] | depth=6 | states=196032/200000 | closures=156950 | cores=0 | unresolved=88026.
+2026-11-29 13:52:40 | I=gthrd[c] | depth=6 | states=199313/200000 | closures=159632 | cores=0 | unresolved=89813.
+2026-11-29 13:52:48 | I=gthrd[c] | core search finished | cores=0 | depth=5 | states=200000 | assembling.
+2026-11-29 13:52:48 | Coverage saved | 1531/2356 pools processed.
+2026-11-29 13:52:48 | Pool 1544/2356 | I=h2o2[m] | starting core search | 1 independent removal pairs.
+2026-11-29 13:52:48 | I=h2o2[m] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:52:48 | I=h2o2[m] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:52:48 | I=h2o2[m] | starting depth 3/10 | cumulative states=2.
+2026-11-29 13:52:48 | I=h2o2[m] | starting depth 4/10 | cumulative states=5.
+2026-11-29 13:52:48 | I=h2o2[m] | starting depth 5/10 | cumulative states=12.
+2026-11-29 13:52:51 | I=h2o2[m] | starting depth 6/10 | cumulative states=2522.
+2026-11-29 13:53:01 | I=h2o2[m] | starting depth 7/10 | cumulative states=34663.
+2026-11-29 13:53:31 | I=h2o2[m] | depth=7 | states=140992/200000 | closures=110057 | cores=0 | unresolved=141.
+2026-11-29 13:53:53 | I=h2o2[m] | core search finished | cores=0 | depth=6 | states=200000 | assembling.
+2026-11-29 13:53:53 | Coverage saved | 1544/2356 pools processed.
+2026-11-29 13:53:53 | Pool 1547/2356 | I=h2o2[x] | starting core search | 1 independent removal pairs.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 3/10 | cumulative states=2.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 4/10 | cumulative states=3.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 5/10 | cumulative states=4.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 6/10 | cumulative states=5.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 7/10 | cumulative states=6.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 8/10 | cumulative states=7.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 9/10 | cumulative states=8.
+2026-11-29 13:53:53 | I=h2o2[x] | starting depth 10/10 | cumulative states=9.
+2026-11-29 13:53:53 | I=h2o2[x] | core search finished | cores=0 | depth=10 | states=10 | assembling.
+2026-11-29 13:53:53 | Coverage saved | 1547/2356 pools processed.
+2026-11-29 13:53:53 | Pool 1551/2356 | I=hcys_L[c] | starting core search | 3 independent removal pairs.
+2026-11-29 13:53:53 | I=hcys_L[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:53:53 | I=hcys_L[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:53:53 | I=hcys_L[c] | starting depth 3/10 | cumulative states=6.
+2026-11-29 13:53:53 | I=hcys_L[c] | starting depth 4/10 | cumulative states=11.
+2026-11-29 13:53:53 | I=hcys_L[c] | starting depth 5/10 | cumulative states=67.
+2026-11-29 13:53:53 | I=hcys_L[c] | starting depth 6/10 | cumulative states=198.
+2026-11-29 13:53:54 | I=hcys_L[c] | starting depth 7/10 | cumulative states=2375.
+2026-11-29 13:54:20 | I=hcys_L[c] | starting depth 8/10 | cumulative states=35233.
+2026-11-29 13:54:50 | I=hcys_L[c] | depth=8 | states=107343/200000 | closures=49328 | cores=0 | unresolved=1792.
+2026-11-29 13:55:20 | I=hcys_L[c] | depth=8 | states=110077/200000 | closures=51280 | cores=0 | unresolved=3640.
+2026-11-29 13:55:50 | I=hcys_L[c] | depth=8 | states=112768/200000 | closures=53218 | cores=0 | unresolved=5496.
+2026-11-29 13:56:21 | I=hcys_L[c] | depth=8 | states=115520/200000 | closures=55183 | cores=0 | unresolved=7347.
+2026-11-29 13:56:51 | I=hcys_L[c] | depth=8 | states=120487/200000 | closures=57920 | cores=0 | unresolved=9185.
+2026-11-29 13:57:21 | I=hcys_L[c] | depth=8 | states=124940/200000 | closures=60432 | cores=0 | unresolved=11001.
+2026-11-29 13:57:51 | I=hcys_L[c] | depth=8 | states=162798/200000 | closures=67104 | cores=0 | unresolved=12236.
+2026-11-29 13:58:09 | I=hcys_L[c] | core search finished | cores=0 | depth=7 | states=200000 | assembling.
+2026-11-29 13:58:09 | Coverage saved | 1551/2356 pools processed.
+2026-11-29 13:58:09 | Pool 1606/2356 | I=hpyr[c] | starting core search | 2 independent removal pairs.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 3/10 | cumulative states=2.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 4/10 | cumulative states=3.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 5/10 | cumulative states=4.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 6/10 | cumulative states=5.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 7/10 | cumulative states=6.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 8/10 | cumulative states=7.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 9/10 | cumulative states=8.
+2026-11-29 13:58:09 | I=hpyr[c] | starting depth 10/10 | cumulative states=9.
+2026-11-29 13:58:09 | I=hpyr[c] | core search finished | cores=0 | depth=10 | states=10 | assembling.
+2026-11-29 13:58:09 | Coverage saved | 1606/2356 pools processed.
+2026-11-29 13:58:09 | Pool 1680/2356 | I=leuktrB4woh[r] | starting core search | 1 independent removal pairs.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 3/10 | cumulative states=4.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 4/10 | cumulative states=11.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 5/10 | cumulative states=39.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 6/10 | cumulative states=120.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 7/10 | cumulative states=318.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 8/10 | cumulative states=816.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 9/10 | cumulative states=1789.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | starting depth 10/10 | cumulative states=3655.
+2026-11-29 13:58:09 | I=leuktrB4woh[r] | core search finished | cores=0 | depth=10 | states=7568 | assembling.
+2026-11-29 13:58:09 | Coverage saved | 1680/2356 pools processed.
+2026-11-29 13:58:09 | Pool 1800/2356 | I=nad[c] | starting core search | 4 independent removal pairs.
+2026-11-29 13:58:09 | I=nad[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:58:09 | I=nad[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:58:10 | I=nad[c] | starting depth 3/10 | cumulative states=122.
+2026-11-29 13:58:10 | I=nad[c] | starting depth 4/10 | cumulative states=688.
+2026-11-29 13:58:11 | I=nad[c] | starting depth 5/10 | cumulative states=11033.
+2026-11-29 13:58:41 | I=nad[c] | depth=5 | states=94985/200000 | closures=176512 | cores=432 | unresolved=0.
+2026-11-29 13:59:11 | I=nad[c] | depth=5 | states=155583/200000 | closures=391840 | cores=529 | unresolved=0.
+2026-11-29 13:59:24 | I=nad[c] | core search finished | cores=610 | depth=4 | states=200000 | assembling.
+2026-11-29 13:59:24 | Coverage saved | 1800/2356 pools processed.
+2026-11-29 13:59:24 | Pool 1809/2356 | I=nadp[c] | starting core search | 2 independent removal pairs.
+2026-11-29 13:59:24 | I=nadp[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:59:24 | I=nadp[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:59:25 | I=nadp[c] | starting depth 3/10 | cumulative states=145.
+2026-11-29 13:59:26 | I=nadp[c] | starting depth 4/10 | cumulative states=3415.
+2026-11-29 13:59:33 | I=nadp[c] | starting depth 5/10 | cumulative states=55904.
+2026-11-29 13:59:59 | I=nadp[c] | core search finished | cores=758 | depth=4 | states=200000 | assembling.
+2026-11-29 13:59:59 | Coverage saved | 1809/2356 pools processed.
+2026-11-29 13:59:59 | Pool 2010/2356 | I=ppcoa[m] | starting core search | 1 independent removal pairs.
+2026-11-29 13:59:59 | I=ppcoa[m] | starting depth 1/10 | cumulative states=0.
+2026-11-29 13:59:59 | I=ppcoa[m] | starting depth 2/10 | cumulative states=1.
+2026-11-29 13:59:59 | I=ppcoa[m] | starting depth 3/10 | cumulative states=13.
+2026-11-29 13:59:59 | I=ppcoa[m] | starting depth 4/10 | cumulative states=85.
+2026-11-29 14:00:15 | I=ppcoa[m] | starting depth 5/10 | cumulative states=22668.
+2026-11-29 14:00:45 | I=ppcoa[m] | depth=5 | states=74505/200000 | closures=237840 | cores=9 | unresolved=583.
+2026-11-29 14:01:15 | I=ppcoa[m] | depth=5 | states=104243/200000 | closures=291152 | cores=9 | unresolved=1806.
+2026-11-29 14:01:46 | I=ppcoa[m] | depth=5 | states=104740/200000 | closures=295328 | cores=9 | unresolved=3582.
+2026-11-29 14:02:16 | I=ppcoa[m] | depth=5 | states=105193/200000 | closures=299024 | cores=9 | unresolved=5431.
+2026-11-29 14:02:46 | I=ppcoa[m] | depth=5 | states=105527/200000 | closures=301808 | cores=9 | unresolved=7231.
+2026-11-29 14:03:16 | I=ppcoa[m] | depth=5 | states=105906/200000 | closures=304896 | cores=9 | unresolved=9103.
+2026-11-29 14:03:46 | I=ppcoa[m] | depth=5 | states=106236/200000 | closures=307680 | cores=9 | unresolved=10946.
+2026-11-29 14:04:16 | I=ppcoa[m] | depth=5 | states=106552/200000 | closures=310320 | cores=9 | unresolved=12817.
+2026-11-29 14:04:46 | I=ppcoa[m] | depth=5 | states=106901/200000 | closures=313072 | cores=9 | unresolved=14664.
+2026-11-29 14:05:16 | I=ppcoa[m] | depth=5 | states=107256/200000 | closures=315920 | cores=9 | unresolved=16526.
+2026-11-29 14:05:47 | I=ppcoa[m] | depth=5 | states=107601/200000 | closures=318752 | cores=9 | unresolved=18375.
+2026-11-29 14:06:17 | I=ppcoa[m] | depth=5 | states=107985/200000 | closures=321952 | cores=9 | unresolved=20242.
+2026-11-29 14:06:47 | I=ppcoa[m] | depth=5 | states=108512/200000 | closures=326416 | cores=9 | unresolved=22072.
+2026-11-29 14:07:17 | I=ppcoa[m] | depth=5 | states=109004/200000 | closures=330432 | cores=9 | unresolved=23916.
+2026-11-29 14:07:47 | I=ppcoa[m] | depth=5 | states=109324/200000 | closures=333072 | cores=9 | unresolved=25762.
+2026-11-29 14:08:17 | I=ppcoa[m] | depth=5 | states=109735/200000 | closures=336432 | cores=9 | unresolved=27623.
+2026-11-29 14:08:47 | I=ppcoa[m] | depth=5 | states=110072/200000 | closures=339248 | cores=9 | unresolved=29461.
+2026-11-29 14:09:17 | I=ppcoa[m] | depth=5 | states=110395/200000 | closures=341968 | cores=9 | unresolved=31328.
+2026-11-29 14:09:47 | I=ppcoa[m] | depth=5 | states=110750/200000 | closures=344768 | cores=9 | unresolved=33179.
+2026-11-29 14:10:18 | I=ppcoa[m] | depth=5 | states=111092/200000 | closures=347648 | cores=9 | unresolved=35045.
+2026-11-29 14:10:48 | I=ppcoa[m] | depth=5 | states=111469/200000 | closures=350640 | cores=9 | unresolved=36897.
+2026-11-29 14:11:18 | I=ppcoa[m] | depth=5 | states=111849/200000 | closures=353664 | cores=9 | unresolved=38756.
+2026-11-29 14:11:48 | I=ppcoa[m] | depth=5 | states=112377/200000 | closures=358128 | cores=9 | unresolved=40580.
+2026-11-29 14:12:18 | I=ppcoa[m] | depth=5 | states=112879/200000 | closures=362256 | cores=9 | unresolved=42421.
+2026-11-29 14:12:48 | I=ppcoa[m] | depth=5 | states=113211/200000 | closures=365024 | cores=9 | unresolved=44277.
+2026-11-29 14:13:18 | I=ppcoa[m] | depth=5 | states=113621/200000 | closures=368304 | cores=9 | unresolved=46143.
+2026-11-29 14:13:48 | I=ppcoa[m] | depth=5 | states=113960/200000 | closures=371168 | cores=9 | unresolved=47993.
+2026-11-29 14:14:18 | I=ppcoa[m] | depth=5 | states=114280/200000 | closures=373920 | cores=9 | unresolved=49856.
+2026-11-29 14:14:49 | I=ppcoa[m] | depth=5 | states=114637/200000 | closures=376720 | cores=9 | unresolved=51699.
+2026-11-29 14:15:19 | I=ppcoa[m] | depth=5 | states=114981/200000 | closures=379616 | cores=9 | unresolved=53577.
+2026-11-29 14:15:49 | I=ppcoa[m] | depth=5 | states=115356/200000 | closures=382544 | cores=9 | unresolved=55424.
+2026-11-29 14:16:19 | I=ppcoa[m] | depth=5 | states=115834/200000 | closures=386448 | cores=9 | unresolved=57289.
+2026-11-29 14:16:49 | I=ppcoa[m] | depth=5 | states=116341/200000 | closures=390688 | cores=9 | unresolved=59123.
+2026-11-29 14:17:19 | I=ppcoa[m] | depth=5 | states=116858/200000 | closures=395040 | cores=9 | unresolved=60960.
+2026-11-29 14:17:49 | I=ppcoa[m] | depth=5 | states=117187/200000 | closures=397664 | cores=9 | unresolved=62815.
+2026-11-29 14:18:19 | I=ppcoa[m] | depth=5 | states=117590/200000 | closures=400960 | cores=9 | unresolved=64670.
+2026-11-29 14:18:49 | I=ppcoa[m] | depth=5 | states=117919/200000 | closures=403696 | cores=9 | unresolved=66512.
+2026-11-29 14:19:19 | I=ppcoa[m] | depth=5 | states=118331/200000 | closures=406400 | cores=9 | unresolved=68374.
+2026-11-29 14:19:50 | I=ppcoa[m] | depth=5 | states=118683/200000 | closures=409168 | cores=9 | unresolved=70231.
+2026-11-29 14:20:20 | I=ppcoa[m] | depth=5 | states=119018/200000 | closures=412000 | cores=9 | unresolved=72109.
+2026-11-29 14:20:50 | I=ppcoa[m] | depth=5 | states=119387/200000 | closures=414848 | cores=9 | unresolved=73953.
+2026-11-29 14:21:20 | I=ppcoa[m] | depth=5 | states=119766/200000 | closures=418032 | cores=9 | unresolved=75807.
+2026-11-29 14:21:50 | I=ppcoa[m] | depth=5 | states=120274/200000 | closures=422272 | cores=9 | unresolved=77627.
+2026-11-29 14:22:20 | I=ppcoa[m] | depth=5 | states=120777/200000 | closures=426400 | cores=9 | unresolved=79470.
+2026-11-29 14:22:50 | I=ppcoa[m] | depth=5 | states=121099/200000 | closures=429104 | cores=9 | unresolved=81318.
+2026-11-29 14:23:20 | I=ppcoa[m] | depth=5 | states=121504/200000 | closures=432352 | cores=9 | unresolved=83178.
+2026-11-29 14:23:50 | I=ppcoa[m] | depth=5 | states=121835/200000 | closures=435168 | cores=9 | unresolved=85028.
+2026-11-29 14:24:20 | I=ppcoa[m] | depth=5 | states=122149/200000 | closures=437776 | cores=9 | unresolved=86898.
+2026-11-29 14:24:51 | I=ppcoa[m] | depth=5 | states=122497/200000 | closures=440528 | cores=9 | unresolved=88745.
+2026-11-29 14:25:21 | I=ppcoa[m] | depth=5 | states=122812/200000 | closures=443232 | cores=9 | unresolved=90616.
+2026-11-29 14:25:51 | I=ppcoa[m] | depth=5 | states=123181/200000 | closures=446080 | cores=9 | unresolved=92463.
+2026-11-29 14:26:21 | I=ppcoa[m] | depth=5 | states=123543/200000 | closures=448992 | cores=9 | unresolved=94319.
+2026-11-29 14:26:51 | I=ppcoa[m] | depth=5 | states=124079/200000 | closures=453520 | cores=9 | unresolved=96136.
+2026-11-29 14:27:21 | I=ppcoa[m] | depth=5 | states=124626/200000 | closures=458096 | cores=9 | unresolved=97983.
+2026-11-29 14:27:51 | I=ppcoa[m] | depth=5 | states=124968/200000 | closures=460848 | cores=9 | unresolved=99830.
+2026-11-29 14:28:21 | I=ppcoa[m] | depth=5 | states=125378/200000 | closures=464144 | cores=9 | unresolved=101686.
+2026-11-29 14:28:51 | I=ppcoa[m] | depth=5 | states=125717/200000 | closures=467008 | cores=9 | unresolved=103529.
+2026-11-29 14:29:21 | I=ppcoa[m] | depth=5 | states=126041/200000 | closures=469776 | cores=9 | unresolved=105407.
+2026-11-29 14:29:51 | I=ppcoa[m] | depth=5 | states=126400/200000 | closures=472582 | cores=9 | unresolved=107253.
+2026-11-29 14:30:22 | I=ppcoa[m] | depth=5 | states=126720/200000 | closures=475312 | cores=9 | unresolved=109124.
+2026-11-29 14:30:52 | I=ppcoa[m] | depth=5 | states=127099/200000 | closures=478240 | cores=9 | unresolved=110983.
+2026-11-29 14:31:22 | I=ppcoa[m] | depth=5 | states=133293/200000 | closures=496032 | cores=9 | unresolved=112694.
+2026-11-29 14:31:48 | I=ppcoa[m] | core search finished | cores=9 | depth=4 | states=200000 | assembling.
+2026-11-29 14:31:48 | Coverage saved | 2010/2356 pools processed.
+2026-11-29 14:31:48 | Pool 2090/2356 | I=retn[c] | starting core search | 3 independent removal pairs.
+2026-11-29 14:31:48 | I=retn[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 14:31:48 | I=retn[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 14:31:48 | I=retn[c] | starting depth 3/10 | cumulative states=5.
+2026-11-29 14:31:48 | I=retn[c] | starting depth 4/10 | cumulative states=12.
+2026-11-29 14:31:48 | I=retn[c] | starting depth 5/10 | cumulative states=175.
+2026-11-29 14:31:49 | I=retn[c] | starting depth 6/10 | cumulative states=5428.
+2026-11-29 14:32:19 | I=retn[c] | depth=6 | states=7566/200000 | closures=2880 | cores=0 | unresolved=1617.
+2026-11-29 14:32:49 | I=retn[c] | depth=6 | states=9792/200000 | closures=4606 | cores=0 | unresolved=3300.
+2026-11-29 14:33:19 | I=retn[c] | depth=6 | states=12090/200000 | closures=6448 | cores=0 | unresolved=4993.
+2026-11-29 14:33:49 | I=retn[c] | depth=6 | states=14222/200000 | closures=8176 | cores=0 | unresolved=6674.
+2026-11-29 14:34:19 | I=retn[c] | depth=6 | states=16636/200000 | closures=10016 | cores=0 | unresolved=8369.
+2026-11-29 14:34:49 | I=retn[c] | depth=6 | states=22820/200000 | closures=14960 | cores=0 | unresolved=9972.
+2026-11-29 14:35:20 | I=retn[c] | depth=6 | states=25122/200000 | closures=16736 | cores=0 | unresolved=11702.
+2026-11-29 14:35:50 | I=retn[c] | depth=6 | states=27400/200000 | closures=18608 | cores=0 | unresolved=13425.
+2026-11-29 14:36:20 | I=retn[c] | depth=6 | states=29613/200000 | closures=20416 | cores=0 | unresolved=15183.
+2026-11-29 14:36:50 | I=retn[c] | depth=6 | states=32083/200000 | closures=22320 | cores=0 | unresolved=16941.
+2026-11-29 14:37:20 | I=retn[c] | depth=6 | states=34432/200000 | closures=24269 | cores=0 | unresolved=18737.
+2026-11-29 14:37:50 | I=retn[c] | depth=6 | states=36757/200000 | closures=26096 | cores=0 | unresolved=20517.
+2026-11-29 14:38:20 | I=retn[c] | depth=6 | states=39175/200000 | closures=28048 | cores=0 | unresolved=22321.
+2026-11-29 14:38:50 | I=retn[c] | depth=6 | states=41614/200000 | closures=29968 | cores=0 | unresolved=24114.
+2026-11-29 14:39:20 | I=retn[c] | depth=6 | states=44445/200000 | closures=32000 | cores=0 | unresolved=25953.
+2026-11-29 14:39:50 | I=retn[c] | depth=6 | states=46848/200000 | closures=33994 | cores=0 | unresolved=27769.
+2026-11-29 14:40:21 | I=retn[c] | depth=6 | states=49201/200000 | closures=35920 | cores=0 | unresolved=29620.
+2026-11-29 14:40:51 | I=retn[c] | depth=6 | states=51825/200000 | closures=37904 | cores=0 | unresolved=31456.
+2026-11-29 14:41:21 | I=retn[c] | depth=6 | states=54230/200000 | closures=39904 | cores=0 | unresolved=33304.
+2026-11-29 14:41:51 | I=retn[c] | depth=6 | states=57053/200000 | closures=41888 | cores=0 | unresolved=35131.
+2026-11-29 14:42:21 | I=retn[c] | depth=6 | states=59861/200000 | closures=44032 | cores=0 | unresolved=36975.
+2026-11-29 14:42:52 | I=retn[c] | depth=6 | states=62453/200000 | closures=46144 | cores=0 | unresolved=38812.
+2026-11-29 14:43:22 | I=retn[c] | depth=6 | states=64765/200000 | closures=48080 | cores=0 | unresolved=40666.
+2026-11-29 14:43:52 | I=retn[c] | depth=6 | states=67392/200000 | closures=50057 | cores=0 | unresolved=42496.
+2026-11-29 14:44:22 | I=retn[c] | depth=6 | states=69821/200000 | closures=52064 | cores=0 | unresolved=44348.
+2026-11-29 14:44:52 | I=retn[c] | depth=6 | states=72120/200000 | closures=53952 | cores=0 | unresolved=46186.
+2026-11-29 14:45:22 | I=retn[c] | depth=6 | states=74766/200000 | closures=55968 | cores=0 | unresolved=48054.
+2026-11-29 14:45:52 | I=retn[c] | depth=6 | states=77159/200000 | closures=57952 | cores=0 | unresolved=49880.
+2026-11-29 14:46:22 | I=retn[c] | depth=6 | states=80384/200000 | closures=59855 | cores=0 | unresolved=51736.
+2026-11-29 14:46:52 | I=retn[c] | depth=6 | states=82955/200000 | closures=61840 | cores=0 | unresolved=53567.
+2026-11-29 14:47:22 | I=retn[c] | depth=6 | states=85395/200000 | closures=63872 | cores=0 | unresolved=55417.
+2026-11-29 14:47:52 | I=retn[c] | depth=6 | states=87804/200000 | closures=65776 | cores=0 | unresolved=57248.
+2026-11-29 14:48:23 | I=retn[c] | depth=6 | states=90411/200000 | closures=67792 | cores=0 | unresolved=59107.
+2026-11-29 14:48:53 | I=retn[c] | depth=6 | states=92841/200000 | closures=69840 | cores=0 | unresolved=60942.
+2026-11-29 14:49:23 | I=retn[c] | depth=6 | states=95405/200000 | closures=71808 | cores=0 | unresolved=62803.
+2026-11-29 14:49:53 | I=retn[c] | depth=6 | states=97856/200000 | closures=73789 | cores=0 | unresolved=64637.
+2026-11-29 14:50:23 | I=retn[c] | depth=6 | states=100158/200000 | closures=75712 | cores=0 | unresolved=66506.
+2026-11-29 14:50:53 | I=retn[c] | depth=6 | states=102973/200000 | closures=77760 | cores=0 | unresolved=68335.
+2026-11-29 14:51:23 | I=retn[c] | depth=6 | states=105408/200000 | closures=79769 | cores=0 | unresolved=70191.
+2026-11-29 14:51:54 | I=retn[c] | depth=6 | states=107896/200000 | closures=81776 | cores=0 | unresolved=72033.
+2026-11-29 14:52:24 | I=retn[c] | depth=6 | states=110528/200000 | closures=83774 | cores=0 | unresolved=73885.
+2026-11-29 14:52:54 | I=retn[c] | depth=6 | states=112928/200000 | closures=85776 | cores=0 | unresolved=75728.
+2026-11-29 14:53:24 | I=retn[c] | depth=6 | states=115306/200000 | closures=87696 | cores=0 | unresolved=77598.
+2026-11-29 14:53:54 | I=retn[c] | depth=6 | states=117888/200000 | closures=89692 | cores=0 | unresolved=79445.
+2026-11-29 14:54:24 | I=retn[c] | depth=6 | states=120294/200000 | closures=91696 | cores=0 | unresolved=81292.
+2026-11-29 14:54:54 | I=retn[c] | depth=6 | states=122688/200000 | closures=93583 | cores=0 | unresolved=83134.
+2026-11-29 14:55:25 | I=retn[c] | depth=6 | states=125201/200000 | closures=95600 | cores=0 | unresolved=84997.
+2026-11-29 14:55:55 | I=retn[c] | depth=6 | states=127515/200000 | closures=97536 | cores=0 | unresolved=86832.
+2026-11-29 14:56:25 | I=retn[c] | depth=6 | states=130111/200000 | closures=99504 | cores=0 | unresolved=88697.
+2026-11-29 14:56:55 | I=retn[c] | depth=6 | states=132531/200000 | closures=101488 | cores=0 | unresolved=90533.
+2026-11-29 14:57:25 | I=retn[c] | depth=6 | states=134835/200000 | closures=103392 | cores=0 | unresolved=92384.
+2026-11-29 14:57:55 | I=retn[c] | depth=6 | states=137457/200000 | closures=105376 | cores=0 | unresolved=94220.
+2026-11-29 14:58:25 | I=retn[c] | depth=6 | states=139884/200000 | closures=107392 | cores=0 | unresolved=96082.
+2026-11-29 14:58:55 | I=retn[c] | depth=6 | states=142208/200000 | closures=109282 | cores=0 | unresolved=97921.
+2026-11-29 14:59:26 | I=retn[c] | depth=6 | states=144808/200000 | closures=111296 | cores=0 | unresolved=99788.
+2026-11-29 14:59:56 | I=retn[c] | depth=6 | states=147215/200000 | closures=113280 | cores=0 | unresolved=101614.
+2026-11-29 15:00:26 | I=retn[c] | depth=6 | states=149617/200000 | closures=115200 | cores=0 | unresolved=103488.
+2026-11-29 15:00:56 | I=retn[c] | depth=6 | states=152128/200000 | closures=117190 | cores=0 | unresolved=105326.
+2026-11-29 15:01:26 | I=retn[c] | depth=6 | states=154582/200000 | closures=119200 | cores=0 | unresolved=107178.
+2026-11-29 15:01:56 | I=retn[c] | depth=6 | states=156868/200000 | closures=120960 | cores=0 | unresolved=108893.
+2026-11-29 15:02:26 | I=retn[c] | depth=6 | states=159304/200000 | closures=122960 | cores=0 | unresolved=110745.
+2026-11-29 15:02:56 | I=retn[c] | depth=6 | states=161407/200000 | closures=124688 | cores=0 | unresolved=112426.
+2026-11-29 15:03:26 | I=retn[c] | depth=6 | states=164038/200000 | closures=126688 | cores=0 | unresolved=114278.
+2026-11-29 15:03:56 | I=retn[c] | depth=6 | states=166397/200000 | closures=128672 | cores=0 | unresolved=116106.
+2026-11-29 15:04:26 | I=retn[c] | depth=6 | states=168781/200000 | closures=130576 | cores=0 | unresolved=117962.
+2026-11-29 15:04:56 | I=retn[c] | depth=6 | states=171347/200000 | closures=132560 | cores=0 | unresolved=119792.
+2026-11-29 15:05:26 | I=retn[c] | depth=6 | states=173745/200000 | closures=134576 | cores=0 | unresolved=121654.
+2026-11-29 15:05:56 | I=retn[c] | depth=6 | states=176165/200000 | closures=136464 | cores=0 | unresolved=123494.
+2026-11-29 15:06:27 | I=retn[c] | depth=6 | states=178682/200000 | closures=138480 | cores=0 | unresolved=125359.
+2026-11-29 15:06:57 | I=retn[c] | depth=6 | states=180907/200000 | closures=140368 | cores=0 | unresolved=127198.
+2026-11-29 15:07:27 | I=retn[c] | depth=6 | states=183591/200000 | closures=142384 | cores=0 | unresolved=129057.
+2026-11-29 15:07:57 | I=retn[c] | depth=6 | states=185984/200000 | closures=144364 | cores=0 | unresolved=130893.
+2026-11-29 15:08:27 | I=retn[c] | depth=6 | states=188301/200000 | closures=146272 | cores=0 | unresolved=132749.
+2026-11-29 15:08:57 | I=retn[c] | depth=6 | states=190931/200000 | closures=148256 | cores=0 | unresolved=134584.
+2026-11-29 15:09:27 | I=retn[c] | depth=6 | states=193336/200000 | closures=150272 | cores=0 | unresolved=136444.
+2026-11-29 15:09:58 | I=retn[c] | depth=6 | states=195825/200000 | closures=152272 | cores=0 | unresolved=138282.
+2026-11-29 15:10:28 | I=retn[c] | depth=6 | states=198433/200000 | closures=154288 | cores=0 | unresolved=140150.
+2026-11-29 15:10:50 | I=retn[c] | core search finished | cores=0 | depth=5 | states=200000 | assembling.
+2026-11-29 15:10:50 | Coverage saved | 2090/2356 pools processed.
+2026-11-29 15:10:50 | Pool 2288/2356 | I=udp[c] | starting core search | 3 independent removal pairs.
+2026-11-29 15:10:50 | I=udp[c] | starting depth 1/10 | cumulative states=0.
+2026-11-29 15:10:50 | I=udp[c] | starting depth 2/10 | cumulative states=1.
+2026-11-29 15:10:50 | I=udp[c] | starting depth 3/10 | cumulative states=26.
+2026-11-29 15:10:50 | I=udp[c] | starting depth 4/10 | cumulative states=82.
+2026-11-29 15:10:50 | I=udp[c] | starting depth 5/10 | cumulative states=1297.
+2026-11-29 15:10:51 | I=udp[c] | starting depth 6/10 | cumulative states=5649.
+2026-11-29 15:11:21 | I=udp[c] | depth=6 | states=34024/200000 | closures=30608 | cores=37 | unresolved=1433.
+2026-11-29 15:11:44 | I=udp[c] | starting depth 7/10 | cumulative states=57820.
+2026-11-29 15:12:14 | I=udp[c] | depth=7 | states=88421/200000 | closures=77328 | cores=168 | unresolved=4100.
+2026-11-29 15:12:44 | I=udp[c] | depth=7 | states=111202/200000 | closures=97584 | cores=191 | unresolved=5699.
+2026-11-29 15:13:14 | I=udp[c] | depth=7 | states=141672/200000 | closures=123408 | cores=228 | unresolved=7170.
+2026-11-29 15:13:45 | I=udp[c] | depth=7 | states=182006/200000 | closures=158336 | cores=245 | unresolved=8565.
+2026-11-29 15:14:00 | I=udp[c] | core search finished | cores=269 | depth=6 | states=200000 | assembling.
+2026-11-29 15:14:01 | Coverage saved | 2288/2356 pools processed.
+2026-11-29 15:14:01 | Coverage saved | 2356/2356 pools processed.
+2026-11-29 15:14:01 | Core search and assembly finished | 234 structures | writing final files.
+2026-11-29 15:14:01 | Stage 1 complete | final files saved.

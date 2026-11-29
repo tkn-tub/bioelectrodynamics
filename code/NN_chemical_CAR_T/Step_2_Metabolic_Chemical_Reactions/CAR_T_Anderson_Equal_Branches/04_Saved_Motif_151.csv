@@ -1,0 +1,9 @@
+Role,ReactionID,Direction,UsedInSingleMembrane,NativeEquation,SingleMembraneEquation
+S_antiport,r2514e,1,1,crn[e] + hdcea[c] -> crn[c] + hdcea[e],crn[e] + hdcea[in] -> crn[in] + hdcea[e]
+F_antiport,r2079,-1,1,acac[e] + pyr[c] -> acac[c] + pyr[e],acac[e] + pyr[in] -> acac[in] + pyr[e]
+Production_1,2M3OVCOAm,-1,1,2m3ovcoa[m] + coa[m] -> 2 ppcoa[m],2m3ovcoa[in] + coa[in] -> 2 ppcoa[in]
+Production_2,CSNAT2m,-1,1,crn[m] + ppcoa[m] -> coa[m] + pcrn[m],crn[in] + ppcoa[in] -> coa[in] + pcrn[in]
+Single_I_loss,r0321,1,1,acac[m] + atp[m] + coa[m] -> aacoa[m] + amp[m] + ppi[m],acac[in] + atp[in] + coa[in] -> aacoa[in] + amp[in] + ppi[in]
+Pair_loss,3HPVSTETCOAhcm,1,1,3hpvscoa[m] + 2 coa[m] + 2 fad[m] + 2 h2o[m] + 2 nad[m] -> 3hpvstetcoa[m] + 2 accoa[m] + 2 fadh2[m] + 2 h[m] + 2 nadh[m] + o2[m],3hpvscoa[in] + 2 coa[in] + 2 fad[in] + 2 h2o[in] + 2 nad[in] -> 3hpvstetcoa[in] + 2 accoa[in] + 2 fadh2[in] + 2 h[in] + 2 nadh[in] + o2[in]
+Saved_S_mitochondrial_leg,CRNtim,-1,0,crn[c] -> crn[m],
+Saved_F_mitochondrial_leg,ACACt2m,1,0,acac[c] + h[c] -> acac[m] + h[m],

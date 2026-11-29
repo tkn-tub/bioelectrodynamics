@@ -1,0 +1,14 @@
+Variant,I,S_cargo,F_cargo,S_transport,F_transport,CoreReactions,BlockCopies,Blocks,S_gate_irreversible
+I=gthrd | core 8 rxn | S:glu_L via GLUt2r | F:ala_L via ALAt2r | alternative_2I_to_products_two_copy_loss,gthrd,glu_L,ala_L,GLUt2r,ALAt2r,8,2,"AUXOS,PROTS",0
+I=gthrd | core 8 rxn | S:glu_L via GLUt2r | F:for via FORt | alternative_2I_to_products_two_copy_loss,gthrd,glu_L,for,GLUt2r,FORt,8,2,"AUXOS,PROTS",0
+I=gthrd | core 8 rxn | S:gly via GLYt2r | F:ala_L via ALAt2r | alternative_2I_to_products_two_copy_loss,gthrd,gly,ala_L,GLYt2r,ALAt2r,8,2,"AUXOS,PROTS",0
+I=gthrd | core 8 rxn | S:gly via GLYt2r | F:for via FORt | alternative_2I_to_products_two_copy_loss,gthrd,gly,for,GLYt2r,FORt,8,2,"AUXOS,PROTS",0
+I=gthrd | core 8 rxn | S:ser_L via SERt2r | F:ala_L via ALAt2r | alternative_2I_to_products_two_copy_loss,gthrd,ser_L,ala_L,SERt2r,ALAt2r,8,2,"AUXOS,PROTS",0
+I=gthrd | core 8 rxn | S:ser_L via SERt2r | F:for via FORt | alternative_2I_to_products_two_copy_loss,gthrd,ser_L,for,SERt2r,FORt,8,2,"AUXOS,PROTS",0
+I=gthrd | core 9 rxn | S:glu_L via GLUt2r | F:for via FORt | alternative_2I_to_products_two_copy_loss,gthrd,glu_L,for,GLUt2r,FORt,9,2,"AUXOS,PROTS",0
+I=gthrd | core 9 rxn | S:gly via GLYt2r | F:for via FORt | alternative_2I_to_products_two_copy_loss,gthrd,gly,for,GLYt2r,FORt,9,2,"AUXOS,PROTS",0
+I=gthrd | core 9 rxn | S:ser_L via SERt2r | F:ala_L via ALAt2r | alternative_2I_to_products_two_copy_loss,gthrd,ser_L,ala_L,SERt2r,ALAt2r,9,2,"AUXOS,PROTS",0
+I=gthrd | core 9 rxn | S:ser_L via SERt2r | F:for via FORt | alternative_2I_to_products_two_copy_loss,gthrd,ser_L,for,SERt2r,FORt,9,2,"AUXOS,PROTS",0
+I=gthrd | core 9 rxn | S:taur via TAURt | F:for via FORt | alternative_2I_to_products_two_copy_loss,gthrd,taur,for,TAURt,FORt,9,2,"AUXOS,PROTS",0
+I=pyr | core 4 rxn | S:glu_L via GLUt2r | F:acald via ACALDt | alternative_2I_to_products_two_copy_loss,pyr,glu_L,acald,GLUt2r,ACALDt,4,2,"AUXOS,PROTS",0
+I=pyr | core 4 rxn | S:glx via GLXt | F:acald via ACALDt | alternative_2I_to_products_two_copy_loss,pyr,glx,acald,GLXt,ACALDt,4,2,"AUXOS,PROTS",0

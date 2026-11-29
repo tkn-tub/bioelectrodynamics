@@ -1,0 +1,3 @@
+ConnectedID,ProductionCandidateID,CoreIndex,CoreReactionCount,I_Index,I_ID,InsideCompartment,LinearID,QuadraticID,FMode,FTransportReactionID,FControlCargo,PairClass,QuadraticLossPerEvent,ExactFormalQuadratic,NoSharedNoncurrencyOutsideI,SharedNoncurrencyOutsideI,RateStatus
+1,1,1,4,1189,AUXOSCpyr[u],u,8,1,F_gated_cosubstrate_import,AUXOSACALDt,AUXOSCacald[u],alternative_2I_to_products_two_copy_loss,2,0,1,,S_F_control_and_rate_laws_unverified
+2,2,2,4,1190,PROTSCpyr[x],x,16,2,F_gated_cosubstrate_import,PROTSACALDt,PROTSCacald[x],alternative_2I_to_products_two_copy_loss,2,0,1,,S_F_control_and_rate_laws_unverified
