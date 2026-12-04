@@ -1,30 +1,25 @@
-function results = Run_CAR_T_Dual_Inputs()
+function results = Run_CAR_T_Antiport_Connections()
 % Search for an inner-compartment Anderson circuit. Only Block 0 can use
 % reverse cytosolic enzyme reactions with a negative Puniya lower bound.
 % Other enzyme roles use +1 relative to the model's stoichiometry.
 % Membrane carriers keep either direction when Puniya bounds allow it.
 % Run with Puniya2021_TNM1055.xml and COBRA on the MATLAB path.
-% Reuses validated Anderson modules and membrane interfaces from an earlier
-% results folder beside this file or in the working directory. Both S/F
-% branches are searched afresh with AMP excluded as a reactant or product.
-% Results are written separately to CAR_T_Dual_Inputs.
-% Block 0S starts at cytosolic cAMP. Block 0F starts at cytosolic DAG and
-% supplies an independent input carrier into F. The two signals are given
-% boundary inputs from the proposed vesicle transducer.
-% The computational compartment uses the previous native c/m enzyme
-% projection. Cytosolic reactions have a separate metabolite pool.
-% CoA is the searched Anderson intermediate. The existing BBOX1 template
-% remains available for a cytosolic carnitine S branch.
+% Optionally reuses a full forward CoA module catalog beside the script or
+% in a previous output directory. Its stoichiometry is revalidated against
+% this model. Membrane interfaces and all downstream results are rebuilt.
+% Results are written to CAR_T_Antiport_Connections under the current folder.
+% Block 0S starts at cytosolic cAMP, and Block 0F starts at cytosolic DAG.
+% The computational compartment uses the native c/m enzyme projection.
 %
 % Search stages
-% 1. Find a forward core and independent one- and two-copy losses.
-% 2. Find direct inner-membrane interfaces for S and F with independent
-%    forward terminal producer and sink candidates.
-%    S is a cytosolic cargo feeding the production core. F is an internal
-%    counter-substrate controlling import of a linear-loss co-substrate.
-% 3. Build AMP-free S/F arms with 3 reactions for each arm,
-%    counting each sink. Search each messenger connector and join them
-%    only if the resulting arms are mutually isolated.
+% 1. Find a forward CoA core with independent one- and two-copy losses.
+% 2. Find separate antiports for production and linear loss. On both sides
+%    the chosen signal exits unchanged and a different cargo enters.
+%    Test direct feed matches and short forward cargo-to-feed adapters.
+%    Keep isolated interface pairs even if no messenger-linked arm is found.
+% 3. Search AMP-free enclosed S/F arms with separate cytosolic connectors
+%    and inlet carriers. Record transport-only supply options separately;
+%    they do not count as complete delay arms.
 % 4. Reserve forward neuron entries and test
 %    independent counter drains. If none supports a neuron for a given
 %    counter formation/output, let the neuron's first reaction drain C.
@@ -33,7 +28,8 @@ function results = Run_CAR_T_Dual_Inputs()
 
 cfg=struct('maxParticipants',16,'maxCoreDepth',6,'maxCoreStates',30000, ...
     'maxCoreClosures',95000,'maxModules',800,'maxMembraneTests',200000, ...
-    'maxConfigurations',8,'slowBranchReactions',3,'fastBranchReactions',3, ...
+    'maxAntiportPairs',30000,'maxDownstreamInterfaces',8, ...
+    'maxGateAdapterSteps',2,'maxGateRoutesPerEndpoint',12,'slowBranchReactions',3,'fastBranchReactions',3, ...
     'maxBranchTestsPerDepth',200000,'maxBranchStatesPerDepth',20000, ...
     'maxBranchRailsPerDepth',6000,'maxBranchPairTests',200000,'maxBranchPairs',600, ...
     'maxDesignTests',120000,'maxDesigns',1000, ...
@@ -42,7 +38,7 @@ cfg=struct('maxParticipants',16,'maxCoreDepth',6,'maxCoreStates',30000, ...
     'maxNeuronsPerCounter',12,'maxSteps',6,'maxFastConnectorSteps',8, ...
     'maxStates',8000,'maxExpansions',16000, ...
     'maxRoutesPerEndpoint',16,'maxInterfaceJoinTests',200000);
-outputDir=fullfile(pwd,'CAR_T_Dual_Inputs');
+outputDir=fullfile(pwd,'CAR_T_Antiport_Connections');
 if ~isfolder(outputDir),mkdir(outputDir);end
 root=addCodeParent();
 modelName='Puniya2021_TNM1055.xml';
@@ -55,52 +51,42 @@ model=normalizeModel(readCbModel(modelPath));
 [R,P,known,~,sbmlEC]=readGrossStoichiometry(model,modelPath,meta);
 [ctx,mem,inputCtx]=prepareForwardModel(model,base,comp,R,P,known,sbmlEC,cfg);
 I=poolIndex(ctx.ids,"coa[in]");
-scriptDir=fileparts(mfilename('fullpath'));
-saved=[];
-for previous=["CAR_T_DAG_Short_Branches","CAR_T_DAG_Extended_Branches","CAR_T_DAG_Block0", ...
-        "CAR_T_AMP_Free_Branches","CAR_T_Reverse_Block0", ...
-        "CAR_T_Forward_Counter_Neuron","CAR_T_Forward_Enzymes"]
-    for location=reshape(unique([string(pwd),string(scriptDir)],'stable'),1,[])
-        saved=loadSavedInterfaces(fullfile(location,previous),ctx,mem,I);
-        if ~isempty(saved),break;end
-    end
-    if ~isempty(saved),break;end
-end
-if isempty(saved)
+[modules,mt,searchAudit]=loadForwardCatalog(ctx,I);
+if isempty(modules)
     [modules,mt,searchAudit]=findForwardModules(I,ctx,mem,cfg);
-    [interfaces,it,screenLimit]=findDirectInterfaces(modules,mem,I,ctx,cfg);
-    interfaceIDs=(1:numel(interfaces))';
-else
-    modules=saved.modules;mt=saved.moduleTable;searchAudit=saved.coreCoverage;
-    interfaces=saved.interfaces;it=saved.interfaceTable;
-    screenLimit=saved.screenLimit;interfaceIDs=saved.interfaceIDs;
-    fprintf('Reusing validated Anderson modules for %d saved interfaces. Searching new AMP-free branches.\n',numel(interfaces));
 end
 writetable(mt,fullfile(outputDir,'01_Forward_Anderson_Modules.csv'));
 writetable(searchAudit,fullfile(outputDir,'01_Forward_Core_Coverage.csv'));
 fprintf('Forward-only enzyme search | %d CoA modules in catalog.\n',height(mt));
-writetable(it,fullfile(outputDir,'02_Direct_Membrane_Interfaces.csv'));
-fprintf('Membrane screen | %d interface combinations retained.\n',numel(interfaces));
-
 G=buildInterfaceGraph(ctx);
+[interfaces,it,gateCoverage,pairCap]=findAntiportInterfaces(modules,mem,I,ctx,G,cfg);
+writetable(it,fullfile(outputDir,'02_Antiport_Connections.csv'));
+writetable(gateCoverage,fullfile(outputDir,'02_Antiport_Coverage.csv'));
+screenLimit=pairCap||any(gateCoverage.AdapterSearchCapReached);
+fprintf('Antiport search | %d compatible interface pairs retained.\n',numel(interfaces));
+% Preserve all structural pairs in the CSV. Prefer pairs that can proceed
+% to the delay-arm search when allocating the separate downstream budget.
+hasSInlet=it.SDirectSignalInlets~="";
+goodS=it.SForwardBranchTerminals;
+goodF=it.FForwardBranchTerminals;
+[~,order]=sortrows([-double(goodS&goodF),-double(hasSInlet&goodF), ...
+    -double(goodS|goodF),it.SAdapterSteps+it.FAdapterSteps,it.InterfaceID]);
+interfaceIDs=order(1:min(numel(order),cfg.maxDownstreamInterfaces));
 outside=endsWith(inputCtx.names(inputCtx.rx),"__cyt")|inputCtx.names(inputCtx.rx)=="BBOX1_CURATED";
 G0=buildInterfaceGraph(inputCtx,outside);
 fprintf('Block 0 | %d cytosolic reverse orientations available.\n',nnz(inputCtx.direction==-1));
-local=cell(numel(interfaces),1);
-summaryRows=cell(numel(interfaces),17);
-for k=1:numel(interfaces)
+local=cell(numel(interfaceIDs),1);
+summaryRows=cell(numel(interfaceIDs),17);
+for k=1:numel(interfaceIDs)
     dirName=sprintf('Interface_%02d',interfaceIDs(k));
     folder=fullfile(outputDir,dirName);if ~isfolder(folder),mkdir(folder);end
-    fprintf('Interface %d/%d | S=%s F=%s.\n',k,numel(interfaces), ...
-        ctx.ids(mem(interfaces(k).s).outer),ctx.ids(interfaces(k).F));
-    if isempty(saved)
-        m=modules(interfaces(k).module);
-    else
-        m=modules(k);
-    end
-    local{k}=runForwardInterface(folder,ctx,G,inputCtx,G0,m,interfaces(k),mem,I,cfg);
+    spec=interfaces(interfaceIDs(k));
+    fprintf('Interface %d/%d | antiport pair %d | S=%s F=%s.\n',k,numel(interfaceIDs), ...
+        interfaceIDs(k),ctx.ids(spec.S),ctx.ids(spec.F));
+    m=modules(spec.module);
+    local{k}=runForwardInterface(folder,ctx,G,inputCtx,G0,m,spec,mem,I,cfg);
     a=local{k};
-    summaryRows(k,:)={interfaceIDs(k),interfaces(k).module,a.branchPairs,a.counterCount,a.neuronCount, ...
+    summaryRows(k,:)={interfaceIDs(k),spec.module,a.branchPairs,a.counterCount,a.neuronCount, ...
         a.completeCount,a.stageLimit,string(dirName),a.independentNeurons,a.sharedNeurons,a.neuronLimit, ...
         a.campRoutes,a.dagRoutes,a.sRails,a.fRails,a.campArms,a.dagArms};
 end
@@ -112,86 +98,75 @@ summary=cellTable(summaryRows,{'InterfaceID','ModuleID','MatchedBranchPairs','Fo
     'double','double','double','double','double','double'});
 writetable(summary,fullfile(outputDir,'10_Forward_Interface_Summary.csv'));
 reportFile=fullfile(outputDir,'Step_2_Results.txt');
-writeForwardSummary(reportFile,ctx,modules,height(mt),summary,local,outputDir,searchAudit,screenLimit,I,cfg);
-fprintf('Dual-input results | %s.\n',reportFile);
-results=struct('modules',mt,'coreCoverage',searchAudit,'directInterfaces',it, ...
+writeForwardSummary(reportFile,ctx,modules,height(mt),summary,local,outputDir,searchAudit,screenLimit,I,cfg,it);
+fprintf('Antiport search results | %s.\n',reportFile);
+results=struct('modules',mt,'coreCoverage',searchAudit,'antiportInterfaces',it,'antiportCoverage',gateCoverage, ...
     'interfaceSummary',summary,'membraneScreenLimitReached',screenLimit,'reportFile',reportFile);
 end
 
-function saved=loadSavedInterfaces(folder,ctx,mem,I)
-saved=[];
-file=fullfile(folder,'10_Forward_Interface_Summary.csv');
-if ~isfile(file),return;end
-try
-    summary=readtable(file,'TextType','string');
-    if isempty(summary),return;end
-    mt=readtable(fullfile(folder,'01_Forward_Anderson_Modules.csv'),'TextType','string');
-    audit=readtable(fullfile(folder,'01_Forward_Core_Coverage.csv'),'TextType','string');
-    T=readtable(fullfile(folder,'02_Direct_Membrane_Interfaces.csv'),'TextType','string');
-    oldReport=fileread(fullfile(folder,'Step_2_Results.txt'));
-    screenLimit=contains(oldReport,'membrane screen or retention cap reached: 1.');
-    modules=struct('path',{},'linear',{},'pairLoss',{},'flux',{},'net',{},'feed',{},'parts',{});
-    interfaces=struct('module',{},'s',{},'f',{},'F',{});
-    for k=1:height(summary)
-        row=T(T.InterfaceID==summary.InterfaceID(k),:);
-        assert(height(row)==1&&row.ModuleID==summary.ModuleID(k),'Anderson:SavedStages','Interface IDs do not match.');
-        parent=fullfile(folder,summary.ReportFolder(k));
-        S=readtable(fullfile(parent,'03_Anderson_Motif.csv'),'TextType','string');
-        mod=mt(mt.ModuleID==row.ModuleID,:);
-        assert(height(mod)==1&&mod.I_ID==ctx.ids(I),'Anderson:SavedStages','Saved I does not match.');
-        p=savedReactionPath(mod.ProductionReactionIDs,ctx);
-        l=savedReactionPath(mod.LinearLossID,ctx);q=savedReactionPath(mod.PairLossID,ctx);
-        x=S.CoreFluxMultiplier(startsWith(S.Role,"r_I_production_"));
-        assert(numel(x)==numel(p)&&all(isfinite(x)&x>0) ...
-            &&all(ctx.known([p l q])),'Anderson:SavedStages','Saved core coefficients are invalid.');
-        A=ctx.A(:,p);B=ctx.B(:,p);net=(B-A)*x;
-        internal=any(A>1e-8,2)&any(B>1e-8,2)&~ctx.currency;
-        internal(I)=false;
-        assert(all(abs(net(internal))<1e-8)&&abs(A(I,:)*x-1)<1e-8 ...
-            &&abs(B(I,:)*x-2)<1e-8&&moduleIsolated(p,l,q,I,ctx), ...
-            'Anderson:SavedStages','Saved core stoichiometry changed.');
-        net(abs(net)<1e-8)=0;
-        feed=find(net<-1e-8&~ctx.currency);
-        m=struct('path',p,'linear',l,'pairLoss',q,'flux',x,'net',net,'feed',feed, ...
-            'parts',unique(vertcat(ctx.parts{[p l q]})));
-        s=savedMembrane(S(S.Role=="r_T_S",:),row.CytosolicS,row.ProductionFeed,mem,ctx);
-        f=savedMembrane(S(S.Role=="r_T_F",:),"",row.LinearRemovalFeed,mem,ctx);
-        F=poolIndex(ctx.ids,row.InsideF);
-        assert(ismember(F,mem(f).counters)&&ismember(mem(s).inner,feed), ...
-            'Anderson:SavedStages','Saved gate is incompatible with the current module.');
-        validate=forwardScaffold(m,mem(s),mem(f),ctx);
-        assert(isequal(validate.Role,S.Role)&&isequal(validate.ReactionID,S.ReactionID) ...
-            &&isequal(validate.Direction,S.Direction)&&isequal(validate.Equation,S.Equation), ...
-            'Anderson:SavedStages','Saved motif differs from the current oriented reactions.');
-        modules(k)=m;
-        interfaces(k)=struct('module',row.ModuleID,'s',s,'f',f,'F',F);
+function [modules,T,audit]=loadForwardCatalog(ctx,I)
+modules=[];T=table();audit=table();
+here=string(fileparts(mfilename('fullpath')));
+roots=unique([string(pwd) here],'stable');
+previous=["","CAR_T_Dual_Inputs","CAR_T_DAG_Short_Branches","CAR_T_DAG_Extended_Branches", ...
+    "CAR_T_DAG_Block0","CAR_T_AMP_Free_Branches","CAR_T_Reverse_Block0", ...
+    "CAR_T_Forward_Counter_Neuron","CAR_T_Forward_Enzymes"];
+for folder=previous
+    for root=roots
+        file=fullfile(root,folder,'01_Forward_Anderson_Modules.csv');
+        if ~isfile(file),continue;end
+        try
+            T=readtable(file,'TextType','string');
+            assert(~isempty(T)&&isequal(T.ModuleID,(1:height(T))') ...
+                &&all(T.I_ID==ctx.ids(I)),'Anderson:Catalog','Module IDs or intermediate differ.');
+            trial=struct('path',{},'linear',{},'pairLoss',{},'flux',{},'net',{},'feed',{},'parts',{});
+            for k=1:height(T)
+                p=savedReactionPath(T.ProductionReactionIDs(k),ctx);
+                l=savedReactionPath(T.LinearLossID(k),ctx);
+                q=savedReactionPath(T.PairLossID(k),ctx);
+                x=str2double(split(string(T.FluxMultipliers(k)),';'));
+                rx=[p l q];support=unique(vertcat(ctx.parts{rx}));
+                assert(isscalar(l)&&isscalar(q)&&all(ctx.known(rx)) ...
+                    &&all(endsWith(ctx.ids(support),"[in]")) ...
+                    &&numel(x)==numel(p)&&all(isfinite(x)&x>0) ...
+                    &&moduleIsolated(p,l,q,I,ctx),'Anderson:Catalog','A saved module differs from the model.');
+                A=ctx.A(:,p);B=ctx.B(:,p);net=(B-A)*x;
+                internal=any(A>1e-8,2)&any(B>1e-8,2)&~ctx.currency;
+                internal(I)=false;
+                [sl,okL]=primitiveReactionScale(ctx.A(:,l),ctx.B(:,l));
+                [sq,okQ]=primitiveReactionScale(ctx.A(:,q),ctx.B(:,q));
+                assert(all(abs(net(internal))<1e-8)&&abs(A(I,:)*x-1)<1e-8 ...
+                    &&abs(B(I,:)*x-2)<1e-8&&okL&&okQ ...
+                    &&abs(ctx.A(I,l)*sl-1)<1e-8&&ctx.B(I,l)<1e-8 ...
+                    &&abs(ctx.A(I,q)*sq-2)<1e-8 ...
+                    &&(ctx.B(I,q)<1e-8||abs(ctx.B(I,q)*sq-1)<1e-8), ...
+                    'Anderson:Catalog','Saved stoichiometry does not hold on the current model.');
+                net(abs(net)<1e-8)=0;
+                trial(k)=struct('path',p,'linear',l,'pairLoss',q,'flux',x,'net',net, ...
+                    'feed',find(net<-1e-8&~ctx.currency),'parts',support);
+            end
+            coverageFile=fullfile(root,folder,'01_Forward_Core_Coverage.csv');
+            if isfile(coverageFile)
+                audit=readtable(coverageFile,'TextType','string');
+                audit.LimitReached=ismember(lower(string(audit.LimitReached)),["1","true"]);
+            else
+                % Coverage was not supplied. Treat completeness as unknown.
+                audit=table(false,false,'VariableNames',{'LimitReached','CoverageKnown'});
+            end
+            modules=trial;
+            fprintf('Validated %d existing CoA modules against current model | %s.\n',numel(trial),file);
+            return;
+        catch problem
+            warning('Anderson:Catalog','Could not reuse %s (%s).',file,problem.message);
+        end
     end
-    audit.LimitReached=savedLogical(audit.LimitReached);
-    saved=struct('modules',modules,'moduleTable',mt,'coreCoverage',audit,'interfaces',interfaces, ...
-        'interfaceTable',T,'interfaceIDs',summary.InterfaceID,'screenLimit',screenLimit);
-catch problem
-    warning('Anderson:SavedStages','Could not reuse saved stages (%s). Running from the model.',problem.message);
 end
 end
 
 function path=savedReactionPath(ids,ctx)
 [ok,path]=ismember(split(string(ids),';'),ctx.names(ctx.rx));
-assert(all(ok),'Anderson:SavedStages','A saved reaction is missing or is not forward.');
+assert(all(ok),'Anderson:Catalog','A saved reaction is missing or is not forward.');
 path=path(:)';
-end
-
-function k=savedMembrane(row,outer,inner,mem,ctx)
-assert(height(row)==1,'Anderson:SavedStages','A saved membrane role is missing.');
-rx=[mem.rx]; ids=ctx.model.nativeID(rx);
-matches=ids(:)'==row.ReactionID&[mem.direction]==row.Direction ...
-    &[mem.inner]==poolIndex(ctx.ids,inner);
-if outer~="",matches=matches&[mem.outer]==poolIndex(ctx.ids,outer);end
-k=find(matches);
-assert(isscalar(k),'Anderson:SavedStages','A saved membrane direction or cargo is ambiguous or unavailable.');
-end
-
-function values=savedLogical(values)
-values=ismember(lower(string(values)),["1","true"]);
 end
 
 function [modules,T,audit]=findForwardModules(I,ctx,mem,cfg)
@@ -218,16 +193,6 @@ linear=[linear(directF) linear(~directF)];
 modules=struct('path',{},'linear',{},'pairLoss',{},'flux',{},'net',{},'feed',{},'parts',{});
 seen=containers.Map('KeyType','char','ValueType','logical');
 auditRows=cell(0,8);
-% Retest the previously verified forward-only example on the loaded model.
-keys=ctx.names(ctx.rx);
-[ok,example]=ismember(["HMR_2610","FAS160COA","C160CPT1","DCHOLESTANCOAc","3HPVSTETCOAhcm"],keys);
-if all(ok)&&all(enzyme(example))&&ismember(example(4),linear)&&ismember(example(5),quadratic)
-    path=example(1:3);l=example(4);q=example(5);
-    [x,~,~]=checkForwardCore(I,path,ctx);
-    if ~isempty(x)&&moduleIsolated(path,l,q,I,ctx)
-        modules=appendForwardModule(modules,path,l,q,x,ctx,seen,cfg);
-    end
-end
 cons=cell(numel(ctx.ids),1);prod=cons;
 for o=reshape(find(enzyme),1,[])
     for k=reshape(find(ctx.A(:,o)>1e-8&~ctx.currency),1,[]),cons{k}(end+1)=o;end
@@ -358,55 +323,170 @@ modules(end+1)=struct('path',path,'linear',l,'pairLoss',q,'flux',x,'net',net, ..
     'feed',find(net<-1e-8&~ctx.currency),'parts',unique(vertcat(ctx.parts{[path l q]}))); %#ok<AGROW>
 end
 
-function [spec,T,capped]=findDirectInterfaces(modules,mem,I,ctx,cfg)
-spec=struct('module',{},'s',{},'f',{},'F',{});
-rows=cell(0,9);tests=0;capped=false;
-byInner=cell(numel(ctx.ids),1);
-for j=1:numel(mem),byInner{mem(j).inner}(end+1)=j;end
+function [spec,T,coverage,capped]=findAntiportInterfaces(modules,mem,I,ctx,G,cfg)
+% Search transport and canceller roles independently. The signal is the
+% exchanged counter-substrate. The imported cargo is the precursor/feed.
+spec=struct('module',{},'s',{},'f',{},'S',{},'F',{},'sRoute',{},'fRoute',{}, ...
+    'sSupply',{},'fSupply',{});
+rows=cell(0,27);audit=cell(numel(modules),10);tests=0;capped=false;
+[inputPorts,gatePorts]=deal(cell(numel(ctx.ids),1));
+for j=1:numel(mem)
+    inputPorts{mem(j).inner}(end+1)=j;
+    if ~mem(j).pureExchange||isempty(mem(j).counters)||any(ismember(mem(j).parts,ctx.branchAMP)),continue;end
+    gatePorts{mem(j).inner}(end+1)=j;
+end
+inside=endsWith(ctx.ids,"[in]");
+domain=ctx.known&~full(any(ctx.A(~inside,:)+ctx.B(~inside,:)>1e-8,1))';
+adapterCfg=cfg;
+adapterCfg.maxSteps=cfg.maxGateAdapterSteps;
+adapterCfg.maxRoutesPerEndpoint=cfg.maxGateRoutesPerEndpoint;
 for k=1:numel(modules)
+    if capped
+        audit(k,:)={k,0,0,0,0,0,0,false,true,"not_evaluated_after_pair_cap"};
+        continue;
+    end
     m=modules(k);
-    l=m.linear;
-    fFeeds=find(ctx.A(:,l)-ctx.B(:,l)>1e-8&~ctx.currency);
-    fFeeds(fFeeds==I)=[];
-    sPorts=[byInner{m.feed}];fPorts=[byInner{fFeeds}];
-    for s=reshape(unique(sPorts,'stable'),1,[])
-        st=mem(s);
-        if ~isempty(setdiff(intersect(st.parts,m.parts),st.inner)),continue;end
-        for f=reshape(unique(fPorts,'stable'),1,[])
-            if tests>=cfg.maxMembraneTests||numel(spec)>=cfg.maxConfigurations
+    fFeeds=find(ctx.A(:,m.linear)-ctx.B(:,m.linear)>1e-8&~ctx.currency);
+    [ss,sa]=findGateLinks(setdiff(m.feed,I),m,mem,gatePorts,domain,ctx,G,adapterCfg);
+    [ff,fa]=findGateLinks(setdiff(fFeeds,I),m,mem,gatePorts,domain,ctx,G,adapterCfg);
+    initial=tests;first=numel(spec);
+    for s=reshape(ss,1,[])
+        for f=reshape(ff,1,[])
+            if tests>=cfg.maxMembraneTests
                 capped=true;break;
             end
-            tests=tests+1;ft=mem(f);
-            if st.rx==ft.rx||~isempty(intersect(st.parts,ft.parts)) ...
-                    ||~isempty(setdiff(intersect(ft.parts,m.parts),ft.inner)),continue;end
-            forbidden=union(m.parts,union(st.parts,ft.parts));
-            modulesRx=ctx.rx([m.path m.linear m.pairLoss]);
-            used=[modulesRx(:);st.rx;ft.rx];
-            if ~hasForwardBranchTerminals(st.outer,forbidden,used,ctx),continue;end
-            for F=reshape(ft.counters,1,[])
-                if F==I||~hasForwardBranchTerminals(F,forbidden,used,ctx),continue;end
-                if numel(spec)>=cfg.maxConfigurations,capped=true;break;end
-                spec(end+1)=struct('module',k,'s',s,'f',f,'F',F); %#ok<AGROW>
-                rows(end+1,:)={numel(spec),k,ctx.ids(st.outer),ctx.ids(st.inner), ...
-                    ctx.model.nativeID(st.rx),ctx.ids(F),ctx.ids(ft.inner),ctx.model.nativeID(ft.rx), ...
-                    st.direction==1&&ft.direction==1}; %#ok<AGROW>
+            tests=tests+1;
+            if any(ismember(s.native,f.native))||~isempty(intersect(s.parts,f.parts)),continue;end
+            parts=union(m.parts,union(s.parts,f.parts));
+            st=mem(s.port);ft=mem(f.port);
+            used=[ctx.rx([m.path(:);m.linear;m.pairLoss]);st.rx;ft.rx; ...
+                ctx.rx(s.route.path(:));ctx.rx(f.route.path(:))];
+            native=ctx.model.nativeID(used);
+            for S=reshape(setdiff(st.counters,I),1,[])
+                sSupply=findSignalInlets(S,parts,native,mem,inputPorts,ctx);
+                sTerminal=hasForwardBranchTerminals(S,parts,used,ctx);
+                for F=reshape(setdiff(ft.counters,I),1,[])
+                    if numel(spec)>=cfg.maxAntiportPairs
+                        capped=true;break;
+                    end
+                    fSupply=findSignalInlets(F,parts,native,mem,inputPorts,ctx);
+                    fTerminal=hasForwardBranchTerminals(F,parts,used,ctx);
+                    spec(end+1)=struct('module',k,'s',s.port,'f',f.port,'S',S,'F',F, ...
+                        'sRoute',s.route,'fRoute',f.route,'sSupply',sSupply,'fSupply',fSupply); %#ok<AGROW>
+                    rows(end+1,:)={numel(spec),k,ctx.ids(S),ctx.ids(st.inner),ctx.ids(s.route.target), ...
+                        ctx.model.nativeID(st.rx),st.direction,membraneEquation(st,ctx), ...
+                        numel(s.route.path),rxText(s.route.path,ctx),eqText(s.route.path,ctx), ...
+                        joinText(compose('%.9g',s.route.flux),';'), ...
+                        ctx.ids(F),ctx.ids(ft.inner),ctx.ids(f.route.target),ctx.model.nativeID(ft.rx), ...
+                        ft.direction,membraneEquation(ft,ctx),numel(f.route.path),rxText(f.route.path,ctx), ...
+                        eqText(f.route.path,ctx),joinText(compose('%.9g',f.route.flux),';'), ...
+                        sTerminal,fTerminal,describeInlets(sSupply,mem,ctx), ...
+                        describeInlets(fSupply,mem,ctx),st.direction==1&&ft.direction==1}; %#ok<AGROW>
+                end
+                if capped,break;end
             end
             if capped,break;end
         end
         if capped,break;end
     end
-    if capped,break;end
+    status="evaluated";
+    if capped,status="pair_cap_reached";end
+    audit(k,:)={k,numel(ss),numel(ff),sa.tests+fa.tests,sa.unresolved+fa.unresolved, ...
+        tests-initial,numel(spec)-first,sa.capped||fa.capped,capped,status};
+    if mod(k,25)==0||k==numel(modules)||capped
+        fprintf('Antiport search | module %d/%d | %d pairs retained | %d pair tests.\n', ...
+            k,numel(modules),numel(spec),tests);
+    end
 end
-T=cellTable(rows,{'InterfaceID','ModuleID','CytosolicS','ProductionFeed','STransportID', ...
-    'InsideF','LinearRemovalFeed','FTransportID','BothTransfersForward'}, ...
-    {'double','double','string','string','string','string','string','string','logical'});
+T=cellTable(rows,{'InterfaceID','ModuleID','InsideS','SImportedCargo','ProductionFeed', ...
+    'STransportID','STransportDirection','STransportEquation','SAdapterSteps','SAdapterReactionIDs', ...
+    'SAdapterEquations','SAdapterFluxMultipliers','InsideF','FImportedCargo','LinearRemovalFeed', ...
+    'FTransportID','FTransportDirection','FTransportEquation','FAdapterSteps','FAdapterReactionIDs', ...
+    'FAdapterEquations','FAdapterFluxMultipliers','SForwardBranchTerminals','FForwardBranchTerminals', ...
+    'SDirectSignalInlets','FDirectSignalInlets','BothTransfersForward'}, ...
+    {'double','double','string','string','string','string','double','string','double','string', ...
+    'string','string','string','string','string','string','double','string','double','string', ...
+    'string','string','logical','logical','string','string','logical'});
+coverage=cellTable(audit,{'ModuleID','SLinks','FLinks','AdapterBalanceTests','SolverUnresolved', ...
+    'PairTests','PairsRetained','AdapterSearchCapReached','PairSearchCapReached','Status'}, ...
+    {'double','double','double','double','double','double','double','logical','logical','string'});
+end
+
+function [links,audit]=findGateLinks(feeds,m,mem,ports,domain,ctx,G,cfg)
+links=struct('port',{},'route',{},'parts',{},'native',{});
+audit=struct('tests',0,'unresolved',0,'capped',false);
+baseMotif=struct('rx',ctx.rx([m.path(:);m.linear;m.pairLoss]),'parts',m.parts);
+nativeUsed=ctx.model.nativeID(baseMotif.rx);
+allowedDomain=domain&~ismember(ctx.model.nativeID(ctx.rx),nativeUsed);
+for target=reshape(feeds,1,[])
+    % The source restriction is applied independently for each cargo.
+    % Here only prohibit consumption of the intended target and other
+    % shared metabolites in the canceller.
+    allowedBase=allowedDomain&~full(any(ctx.A(setdiff(m.parts,target),:) ...
+        +ctx.B(setdiff(m.parts,target),:)>1e-8,1))'&full(ctx.A(target,:)<=1e-8)';
+    distance=reverseDistances(target,allowedBase,G);
+    for cargo=reshape(find(distance<=cfg.maxSteps),1,[])
+        for port=reshape(ports{cargo},1,[])
+            gate=mem(port);gateNative=ctx.model.nativeID(gate.rx);
+            if ismember(gateNative,nativeUsed),continue;end
+            if cargo==target
+                if ~isempty(setdiff(intersect(gate.parts,m.parts),target)),continue;end
+                found=struct('start',cargo,'target',target,'path',[],'trace',cargo,'parts',cargo, ...
+                    'flux',zeros(0,1),'net',sparse(numel(ctx.ids),1),'overlap',target);
+            else
+                if ~isempty(intersect(gate.parts,m.parts)),continue;end
+                blocked=setdiff(gate.parts,cargo);
+                allowed=allowedBase&ctx.model.nativeID(ctx.rx)~=gateNative ...
+                    &~full(any(ctx.A(blocked,:)+ctx.B(blocked,:)>1e-8,1))' ...
+                    &full(ctx.B(cargo,:)<=1e-8)';
+                [found,scan]=findInterfaceRoutes(cargo,target,allowed,ctx,baseMotif,G,cfg);
+                audit.tests=audit.tests+scan.tests;
+                audit.unresolved=audit.unresolved+scan.unresolved;
+                audit.capped=audit.capped||scan.capped;
+            end
+            for route=reshape(found,1,[])
+                native=[gateNative;ctx.model.nativeID(ctx.rx(route.path(:)))];
+                if numel(unique(native))~=numel(native),continue;end
+                links(end+1)=struct('port',port,'route',route,'parts',union(gate.parts,route.parts), ...
+                    'native',native); %#ok<AGROW>
+            end
+        end
+    end
+end
+end
+
+function indices=findSignalInlets(signal,parts,native,mem,ports,ctx)
+% A gate can receive an already supplied signal on its outer side via
+% another carrier. This is a transport-only option, with no delay claim.
+indices=[];
+for j=reshape(ports{signal},1,[])
+    t=mem(j);
+    if ismember(ctx.model.nativeID(t.rx),native)||any(ismember(t.parts,ctx.branchAMP)) ...
+            ||~isempty(setdiff(intersect(t.parts,parts),[signal t.outer])),continue;end
+    indices(end+1)=j; %#ok<AGROW>
+end
+end
+
+function txt=describeInlets(indices,mem,ctx)
+ids=strings(1,numel(indices));
+for j=1:numel(indices)
+    t=mem(indices(j));
+    ids(j)=ctx.model.nativeID(t.rx)+" ("+compose('%+d',t.direction)+")";
+end
+txt=joinText(ids,';');
+end
+
+function txt=membraneEquation(t,ctx)
+a=ctx.reportContext.R(:,t.rx);b=ctx.reportContext.P(:,t.rx);
+if t.direction<0,[a,b]=deal(b,a);end
+txt=equation(a,b,ctx.model);
 end
 
 function ok=hasForwardBranchTerminals(target,parts,used,ctx)
 ok=false;
 producers=ctx.to{target};sinks=ctx.from{target};
-producers=producers(ctx.hasEC(producers)&ctx.branchAllows(producers));
-sinks=sinks(ctx.hasEC(sinks)&ctx.branchAllows(sinks));
+producers=producers(ctx.known(producers)&ctx.hasEC(producers)&ctx.branchAllows(producers));
+sinks=sinks(ctx.known(sinks)&ctx.hasEC(sinks)&ctx.branchAllows(sinks));
 for a=reshape(producers,1,[])
     if ~isolated(a,used,parts,target,ctx),continue;end
     for b=reshape(sinks,1,[])
@@ -420,22 +500,31 @@ end
 end
 
 function mem=forwardMembranes(A,B,ids,lb,ub,known,idx,currency)
-mem=struct('outer',{},'inner',{},'rx',{},'direction',{},'parts',{},'counters',{});
+mem=struct('outer',{},'inner',{},'rx',{},'direction',{},'parts',{},'counters',{},'pureExchange',{});
 cyt=endsWith(ids,"[cyt]");inner=endsWith(ids,"[in]");
 [hasIn,other]=ismember(replace(ids,"[cyt]","[in]"),ids);
 [hasOut,cytCopy]=ismember(replace(ids,"[in]","[cyt]"),ids);
+pairedOutside=find(cyt&hasIn);
+pairedInside=other(pairedOutside);
+unpaired=setdiff((1:numel(ids))',[pairedOutside;pairedInside]);
 for o=reshape(idx,1,[])
     if ~known(o),continue;end
+    net=B(:,o)-A(:,o);
+    % Require the exchange gates to change compartment only. This also
+    % checks transported currencies, including any coupled proton.
+    pureExchange=all(abs(net(pairedOutside)+net(pairedInside))<=1e-8) ...
+        &&all(abs(net(unpaired))<=1e-8);
+    parts=find(A(:,o)+B(:,o)>1e-8&~currency);
     for d=[1 -1]
         if (d==1&&ub(o)<=0)||(d==-1&&lb(o)>=0),continue;end
-        n=(B(:,o)-A(:,o))*d;parts=find(A(:,o)+B(:,o)>1e-8&~currency);
+        n=net*d;
         back=find(inner&hasOut&~currency&n<-1e-8);
         back=back(abs(n(back)+n(cytCopy(back)))<1e-8);
         for u=reshape(find(cyt&hasIn&~currency&n<-1e-8),1,[])
             v=other(u);
-            if ~inner(v)||abs(n(u)+n(v))>1e-8,continue;end
+            if ~inner(v)||n(v)<=1e-8||abs(n(u)+n(v))>1e-8,continue;end
             mem(end+1)=struct('outer',u,'inner',v,'rx',o,'direction',d, ...
-                'parts',parts,'counters',back); %#ok<AGROW>
+                'parts',parts,'counters',back,'pureExchange',pureExchange); %#ok<AGROW>
         end
     end
 end
@@ -443,8 +532,9 @@ end
 
 function a=runForwardInterface(folder,ctx,G,inputCtx,G0,m,spec,mem,I,cfg)
 st=mem(spec.s);ft=mem(spec.f);
-motif=forwardMotif(m,st,ft,spec.F,I,ctx);
-scaffold=forwardScaffold(m,st,ft,ctx);
+motif=forwardMotif(m,st,ft,spec,I,ctx);
+scaffold=forwardScaffold(m,st,ft,spec,ctx);
+writetable(describeSignalSupply(spec,mem,ctx),fullfile(folder,'03_Direct_Signal_Supply.csv'));
 [slow,ss,sa,sd]=findBranchRails(motif.S,motif,ctx,cfg,"S",cfg.slowBranchReactions);
 [fast,fs,fa,fd]=findBranchRails(motif.F,motif,ctx,cfg,"F",cfg.fastBranchReactions);
 writetable(scaffold,fullfile(folder,'03_Anderson_Motif.csv'));
@@ -454,7 +544,7 @@ writetable([sd;fd],fullfile(folder,'04_Branch_Depth_Coverage.csv'));
 
 camp=poolIndex(ctx.ids,"camp[cyt]");dag=poolIndex(ctx.ids,"dag_hs[cyt]");
 fprintf('Independent inputs | %d S arms, %d F arms. Searching cAMP to S.\n',numel(slow),numel(fast));
-[campRoutes,SL,SA]=searchArmConnectors(camp,dag,slow,mem,motif,G0,inputCtx,cfg,false);
+[campRoutes,SL,SA]=searchArmConnectors(camp,dag,slow,mem,motif,G0,inputCtx,cfg,true);
 writetable(describeRoutes(campRoutes,inputCtx,"cAMP_to_S"),fullfile(folder,'08_CAMP_to_S_Routes.csv'));
 writetable(SL,fullfile(folder,'08_CAMP_to_S_Links.csv'));
 writetable(SA,fullfile(folder,'08_CAMP_to_S_Coverage.csv'));
@@ -500,41 +590,70 @@ a=struct('branchPairs',height(BT),'counterCount',height(C),'neuronCount',height(
     ||any(SA.SearchCapReached)||any(FA.SearchCapReached)||any(outc.SearchCapReached),'reportFile',file);
 end
 
-function motif=forwardMotif(m,st,ft,F,I,ctx)
-coreRx=ctx.rx(m.path(:));
-motif=struct('I',I,'S',st.outer,'F',F,'SFeed',st.inner,'FFeed',ft.inner, ...
-    'rx',[st.rx;ft.rx;coreRx;ctx.rx(m.linear);ctx.rx(m.pairLoss)], ...
-    'parts',union(m.parts,union(st.parts,ft.parts)));
+function motif=forwardMotif(m,st,ft,spec,I,ctx)
+rr=ctx.rx([m.path(:);m.linear;m.pairLoss;spec.sRoute.path(:);spec.fRoute.path(:)]);
+[~,outer]=ismember(replace(ctx.ids([spec.S spec.F]),"[in]","[cyt]"),ctx.ids);
+motif=struct('I',I,'S',spec.S,'F',spec.F,'SFeed',spec.sRoute.target,'FFeed',spec.fRoute.target, ...
+    'SOuter',outer(1),'FOuter',outer(2), ...
+    'sTrace',spec.sRoute.trace,'fTrace',spec.fRoute.trace, ...
+    'rx',[st.rx;ft.rx;rr(:)], ...
+    'parts',union(m.parts,union(union(st.parts,ft.parts),union(spec.sRoute.parts,spec.fRoute.parts))));
 end
 
-function T=forwardScaffold(m,st,ft,ctx)
+function T=forwardScaffold(m,st,ft,spec,ctx)
 n=numel(m.path);
-rr=ctx.rx([m.path m.linear m.pairLoss]);rx=[st.rx;ft.rx;rr(:)];
-ds=[st.direction;ft.direction;ones(n+2,1)];
-role=["r_T_S";"r_T_F";reshape(numberedLabels("r_I_production_",n),[],1); ...
-    "r_I_linear_removal";"r_I_quadratic_removal"];
-weights=[NaN;NaN;m.flux(:);NaN;NaN];
+sp=spec.sRoute.path(:);fp=spec.fRoute.path(:);
+rr=ctx.rx([sp;fp;m.path(:);m.linear;m.pairLoss]);
+rx=[st.rx;ft.rx;rr(:)];
+ds=[st.direction;ft.direction;ctx.direction([sp;fp]);ones(n+2,1)];
+role=["r_T_S";"r_T_F";reshape(numberedLabels("r_T_S_adapter_",numel(sp)),[],1); ...
+    reshape(numberedLabels("r_T_F_adapter_",numel(fp)),[],1); ...
+    reshape(numberedLabels("r_I_production_",n),[],1);"r_I_linear_removal";"r_I_quadratic_removal"];
+weights=[NaN;NaN;spec.sRoute.flux(:);spec.fRoute.flux(:);m.flux(:);NaN;NaN];
 eq=strings(numel(rx),1);
 for k=1:numel(rx)
-    a=ctx.reportContext.R(:,rx(k));b=ctx.reportContext.P(:,rx(k));
-    if ds(k)<0,[a,b]=deal(b,a);end
-    eq(k)=equation(a,b,ctx.model);
+    eq(k)=membraneEquation(struct('rx',rx(k),'direction',ds(k)),ctx);
 end
 T=table(role,rx,ctx.model.nativeID(rx),ds,eq,weights, ...
     'VariableNames',{'Role','Index','ReactionID','Direction','Equation','CoreFluxMultiplier'});
 end
 
-function writeForwardSummary(file,ctx,modules,moduleCount,T,local,root,audit,screenLimit,I,cfg)
+function T=describeSignalSupply(spec,mem,ctx)
+rows=cell(0,7);
+for arm=["S","F"]
+    signal=spec.S;ports=spec.sSupply;
+    if arm=="F",signal=spec.F;ports=spec.fSupply;end
+    for j=reshape(ports,1,[])
+        t=mem(j);
+        rows(end+1,:)={arm,ctx.ids(signal),ctx.ids(t.outer),ctx.model.nativeID(t.rx), ...
+            t.direction,membraneEquation(t,ctx),"requires_supplied_signal_and_transport_cosubstrates"}; %#ok<AGROW>
+    end
+end
+T=cellTable(rows,{'Arm','InternalSignalID','ExternalSignalID','InletReactionID','Direction','Equation','Status'}, ...
+    {'string','string','string','string','double','string','string'});
+end
+
+function writeForwardSummary(file,ctx,modules,moduleCount,T,local,root,audit,screenLimit,I,cfg,interfaces)
 [fid,message]=fopen(file,'wt','n','UTF-8');
 assert(fid>=0,'Anderson:Report','Could not write %s: %s',file,message);
 cleanup=onCleanup(@()fclose(fid)); %#ok<NASGU>
 report(fid,'BLOCK 0 -> FAST/SLOW BRANCHES -> ANDERSON CANCELLER -> CONSUMING COUNTER -> ONE CONSUMING NEURON -> GLUTATHIONE');
 report(fid,'Direction policy: Block 0 can use model-permitted reverse cytosolic enzymes. All other enzymes use +1 relative to model.S. Transport follows model bounds.');
-report(fid,'Input policy: cytosolic cAMP supplies S. Cytosolic DAG supplies F through a separate membrane input.');
+report(fid,'Input policy: separate cytosolic cAMP and DAG connectors supply enclosed S and F through inlet carriers.');
+report(fid,sprintf('Compatible antiport/canceller pairs: %d. Maximum forward adapter steps per feed: %d.', ...
+    height(interfaces),cfg.maxGateAdapterSteps));
+report(fid,'See 02_Antiport_Connections.csv for partial interface pairs and 02_Antiport_Coverage.csv for search bounds.');
+report(fid,'A direct signal inlet assumes a supplied external signal. It has no assigned delay or messenger connector.');
 report(fid,sprintf('Forward CoA modules: %d; membrane configurations tested downstream: %d; complete designs: %d.', ...
     moduleCount,height(T),sum(T.CompleteDesigns)));
 report(fid,sprintf('Core coverage cap reached: %d; membrane screen or retention cap reached: %d.', ...
     any(audit.LimitReached),screenLimit));
+if ismember('CoverageKnown',audit.Properties.VariableNames)&&~all(audit.CoverageKnown)
+    report(fid,'The reused CoA catalog has no accompanying core coverage data.');
+end
+if height(interfaces)>height(T)
+    report(fid,sprintf('Downstream search was limited to the first %d ranked pairs.',height(T)));
+end
 if ~isempty(local)
     [~,ix]=sortrows([-T.CompleteDesigns -T.MatchedBranchPairs -T.FArmsWithDAG ...
         -T.SArmsWithCAMP -T.ForwardNeurons T.InterfaceID]);
@@ -544,7 +663,7 @@ elseif ~isempty(modules)
     m=modules(1);r=ctx.reportContext;r.signalIndices=I;r.signalLabels="I";
     step2Section(fid,'CANDIDATE 1 | PARTIAL PARENT, NOT A COMPLETE CIRCUIT');
     report(fid,'SIGNAL METABOLITE MAP');step2Signal(fid,'I',I,r.model);
-    report(fid,'No direct S/F membrane combination with forward branch endpoints passed in the retained search.');
+    report(fid,'No isolated pair of antiports was retained in the configured search.');
     report(fid,'The following core and losses passed the forward-only intracellular checks.');
     printReportPath(fid,m.path,numberedLabels("r_I_production_",numel(m.path)),ctx,r);
     printReportPath(fid,[m.linear m.pairLoss],["r_I_linear_removal","r_I_quadratic_removal"],ctx,r);
@@ -685,12 +804,13 @@ end
 
 function [branches,T,scan]=joinTriggeredArms(slow,fast,mem,SL,FL,campRoutes,dagRoutes,inputCtx,ctx,cfg)
 branches=struct('slow',{},'fast',{},'campRoute',{},'dagRoute',{},'rx',{}, ...
-    'parts',{},'controlledRx',{},'mem',{});
-rows=cell(0,12);scan=searchCount("dual_input_pairs");
+    'parts',{},'controlledRx',{},'memS',{},'memF',{});
+rows=cell(0,16);scan=searchCount("dual_input_pairs");
 for i=1:height(SL)
     s=slow(SL.RailID(i));camp=campRoutes(SL.RouteID(i));
-    slowRx=[ctx.rx(s.path(:));inputCtx.rx(camp.path(:))];
-    slowParts=union(s.parts,camp.parts);
+    u=mem(SL.MembraneIndex(i));
+    slowRx=[ctx.rx(s.path(:));inputCtx.rx(camp.path(:));u.rx];
+    slowParts=union(u.parts,union(s.parts,camp.parts));
     for j=1:height(FL)
         if scan.Tests>=cfg.maxBranchPairTests||numel(branches)>=cfg.maxBranchPairs
             scan.LimitReached=true;break;
@@ -700,22 +820,26 @@ for i=1:height(SL)
         fastRx=[ctx.rx(f.path(:));inputCtx.rx(dag.path(:));t.rx];
         fastParts=union(t.parts,union(f.parts,dag.parts));
         controlledRx=ctx.rx([s.path(:);f.path(:)]);
-        if any(ismember(slowRx,fastRx))||~isempty(intersect(slowParts,fastParts)) ...
+        if any(ismember(ctx.model.nativeID(slowRx),ctx.model.nativeID(fastRx))) ...
+                ||~isempty(intersect(slowParts,fastParts)) ...
                 ||~controlsOK(controlledRx,ctx),continue;end
         branches(end+1)=struct('slow',s.id,'fast',f.id,'campRoute',SL.RouteID(i), ...
             'dagRoute',FL.RouteID(j),'rx',[slowRx;fastRx],'parts',union(slowParts,fastParts), ...
-            'controlledRx',controlledRx,'mem',t); %#ok<AGROW>
+            'controlledRx',controlledRx,'memS',u,'memF',t); %#ok<AGROW>
         rows(end+1,:)={numel(branches),s.id,f.id,SL.RouteID(i),FL.RouteID(j),ctx.ids(s.input), ...
             ctx.ids(t.outer),ctx.ids(f.input),ctx.model.nativeID(t.rx),t.direction, ...
-            numel(s.path),numel(f.path)}; %#ok<AGROW>
+            numel(s.path),numel(f.path),ctx.ids(u.outer),ctx.ids(u.inner), ...
+            ctx.model.nativeID(u.rx),u.direction}; %#ok<AGROW>
     end
     if scan.LimitReached,break;end
 end
 scan.Kept=numel(branches);
 T=cellTable(rows,{'BranchPairID','SlowRailID','FastRailID','CAMPRouteID','DAGRouteID', ...
-    'CytosolicSInput','CytosolicFCarrier','EnclosedFInput','InputTransportReactionID', ...
-    'InputTransportDirection','SlowReactions','FastReactions'}, ...
-    {'double','double','double','double','double','string','string','string','string','double','double','double'});
+    'EnclosedSInput','CytosolicFCarrier','EnclosedFInput','FInputTransportReactionID', ...
+    'FInputTransportDirection','SlowReactions','FastReactions','CytosolicSCarrier', ...
+    'EnclosedSCarrier','SInputTransportReactionID','SInputTransportDirection'}, ...
+    {'double','double','double','double','double','string','string','string','string','double', ...
+    'double','double','string','string','string','double'});
 end
 
 function writeInnerReport(file,ctx,motif,scaffold,slow,fast,mem,branches,D,counters,neurons,C,N, ...
@@ -724,8 +848,9 @@ function writeInnerReport(file,ctx,motif,scaffold,slow,fast,mem,branches,D,count
 assert(fid>=0,'Anderson:Report','Could not open %s: %s',file,message);
 cleanup=onCleanup(@()fclose(fid)); %#ok<NASGU>
 report(fid,'INDEPENDENT cAMP AND DAG INPUTS -> S/F -> ANDERSON -> COUNTER -> NEURON -> GLUTATHIONE');
-report(fid,'cAMP and DAG are cytosolic boundary signals. Block 0S supplies S in the cytosol.');
-report(fid,'Block 0F supplies a separate carrier that crosses the inner membrane into F.');
+report(fid,'cAMP and DAG are cytosolic boundary signals. Each Block 0 supplies its own inlet carrier.');
+report(fid,'Both S and F signal pools are enclosed. Each output antiport exchanges its signal for a separate imported feed or precursor.');
+report(fid,'Direct inlet alternatives are listed in 03_Direct_Signal_Supply.csv and remain partial.');
 report(fid,'S and F are forward only and AMP-free. Block 0S may use AMP. Block 0F excludes AMP.');
 report(fid,'The two Block 0 connectors may use model-permitted reverse cytosolic enzyme reactions.');
 report(fid,sprintf('S uses %d reactions and F uses %d reactions, including their respective sinks.', ...
@@ -769,7 +894,7 @@ if ~isempty(branches)
                 end
             end
         end
-        printInnerCandidate(fid,rank,ctx,motif,scaffold,slow(b.slow),fast(b.fast),b.mem, ...
+        printInnerCandidate(fid,rank,ctx,motif,scaffold,slow(b.slow),fast(b.fast),b.memS,b.memF, ...
             campRoutes(b.campRoute),dagRoutes(b.dagRoute),c,cid,n,nr,g,~isempty(complete));
     end
 else
@@ -777,34 +902,48 @@ else
     rank=0;
     for k=reshape(unique(SL.RailID,'stable'),1,[])
         j=find(SL.RailID==k,1);rank=rank+1;
-        printInnerCandidate(fid,rank,ctx,motif,scaffold,slow(k),[],[], ...
+        printInnerCandidate(fid,rank,ctx,motif,scaffold,slow(k),[],mem(SL.MembraneIndex(j)),[], ...
             campRoutes(SL.RouteID(j)),[],[],0,[],N([],:),[],false);
         if rank==5,break;end
     end
     countF=0;
     for k=reshape(unique(FL.RailID,'stable'),1,[])
         j=find(FL.RailID==k,1);rank=rank+1;countF=countF+1;
-        printInnerCandidate(fid,rank,ctx,motif,scaffold,[],fast(k),mem(FL.MembraneIndex(j)), ...
+        printInnerCandidate(fid,rank,ctx,motif,scaffold,[],fast(k),[],mem(FL.MembraneIndex(j)), ...
             [],dagRoutes(FL.RouteID(j)),[],0,[],N([],:),[],false);
         if countF==5,break;end
+    end
+    if rank==0
+        printInnerCandidate(fid,1,ctx,motif,scaffold,[],[],[],[],[],[],[],0,[],N([],:),[],false);
     end
 end
 end
 
-function printInnerCandidate(fid,k,ctx,motif,T,s,f,mem,camp,dag,c,cid,n,N,output,complete)
+function printInnerCandidate(fid,k,ctx,motif,T,s,f,memS,memF,camp,dag,c,cid,n,N,output,complete)
 status="PARTIAL CANDIDATE";
 if complete,status="COMPLETE STRUCTURAL CIRCUIT";end
 step2Section(fid,sprintf('CANDIDATE %d | %s',k,status));
 r=ctx.reportContext;
 r.signalIndices=[motif.I motif.S motif.F motif.SFeed motif.FFeed];
 r.signalLabels=["I","m_Sd","m_Fd","m_S_feed","m_F_feed"];
+r.signalIndices=[r.signalIndices motif.SOuter motif.FOuter];
+r.signalLabels=[r.signalLabels "m_Sd_cyt" "m_Fd_cyt"];
+for trace={motif.sTrace,motif.fTrace}
+    tr=trace{1};
+    if numel(tr)>1
+        arm="S";if tr(end)==motif.FFeed,arm="F";end
+        r.signalIndices=[r.signalIndices tr(1:end-1)];
+        r.signalLabels=[r.signalLabels "m_"+arm+"_cargo" ...
+            numberedLabels("m_"+arm+"_adapter_",numel(tr)-2)];
+    end
+end
 if ~isempty(s)
     [ix,sl,sr]=labelConversions(s.trace,"m_in_S","m_S","r_S");
-    r.signalIndices=[r.signalIndices ix];r.signalLabels=[r.signalLabels sl];
+    r.signalIndices=[r.signalIndices ix memS.outer];r.signalLabels=[r.signalLabels sl "m_in_S_cyt"];
 end
 if ~isempty(f)
     [ix,fl,fr]=labelConversions(f.trace,"m_in_F","m_F","r_F");
-    r.signalIndices=[r.signalIndices ix mem.outer];r.signalLabels=[r.signalLabels fl "m_in_F_cyt"];
+    r.signalIndices=[r.signalIndices ix memF.outer];r.signalLabels=[r.signalLabels fl "m_in_F_cyt"];
 end
 if ~isempty(camp)
     mid=camp.trace(2:end-1);r.signalIndices=[r.signalIndices camp.start mid];
@@ -835,17 +974,18 @@ if isempty(camp)
     report(fid,'  No cAMP-to-S connector is assigned to this candidate.');
 else
     printInterfaceBlock(fid,camp,"r_CAMP",ctx,r,false);
+    step2PrintReaction(fid,'r_T_in_S',memS.rx,memS.direction,r);
 end
 step2Section(fid,'BLOCK 0F: DAG TO m_in_F');
 if isempty(dag)
     report(fid,'  No DAG-to-F connector is assigned to this candidate.');
 else
     printInterfaceBlock(fid,dag,"r_DAG",ctx,r,false);
-    step2PrintReaction(fid,'r_T_in_F',mem.rx,mem.direction,r);
+    step2PrintReaction(fid,'r_T_in_F',memF.rx,memF.direction,r);
 end
 step2Section(fid,'FAST AND SLOW BRANCHES');
 if ~isempty(s)
-    report(fid,sprintf('  Cytosolic S arm | %d reactions including its sink.',numel(s.path)));
+    report(fid,sprintf('  Enclosed S arm | %d reactions including its sink.',numel(s.path)));
     printReportPath(fid,s.path,sr,ctx,r);
 end
 if ~isempty(f)
@@ -855,7 +995,7 @@ end
 step2Section(fid,'ANDERSON CANCELLER: INNER TRANSPORT AND CORE');
 for j=1:height(T)
     step2PrintReaction(fid,T.Role(j),T.Index(j),T.Direction(j),r);
-    if isfinite(T.CoreFluxMultiplier(j)),report(fid,sprintf('  Core flux multiplier per normalized turnover: %.9g',T.CoreFluxMultiplier(j)));end
+    if isfinite(T.CoreFluxMultiplier(j)),report(fid,sprintf('  Flux multiplier per normalized turnover: %.9g',T.CoreFluxMultiplier(j)));end
 end
 step2Section(fid,'COUNTER AND ONE CONSUMING NEURON');
 if isempty(n)
@@ -912,7 +1052,8 @@ for o=reshape(terminal,1,[])
         kind="independent_sink";primitive=ismember(target,ctx.oneIn{o});
     end
     status="eligible";
-    if ~ctx.branchAllows(o),status="branch_amp_excluded";
+    if ~ctx.known(o),status="gross_unknown";
+    elseif ~ctx.branchAllows(o),status="branch_amp_excluded";
     elseif ~isempty(overlap),status="overlap_with_saved_motif";
     elseif ismember(ctx.rx(o),motif.rx),status="reuses_saved_reaction";
     elseif ~ctx.hasEC(o),status="EC_unresolved";
@@ -945,7 +1086,7 @@ for d=1:armLength-1
         for o=reshape(producers,1,[])
             if tests>=cfg.maxBranchTestsPerDepth,testCap=true;break;end
             tests=tests+1;
-            if ~ctx.hasEC(o)||~isolated(o,motif.rx,motif.parts,allowed,ctx) ...
+            if ~ctx.known(o)||~ctx.hasEC(o)||~isolated(o,motif.rx,motif.parts,allowed,ctx) ...
                     ||~isolated(o,ctx.rx(state.path),state.parts,node,ctx),continue;end
             path=[o state.path];
             if ~controlsOK(ctx.rx(path),ctx),continue;end
@@ -2071,6 +2212,7 @@ for o=reshape(find(ctx.known&domain),1,[])
     rows{o}=[u(:) v(:) repmat(o,numel(u),1)];
 end
 edges=vertcat(rows{:});
+if isempty(edges),edges=zeros(0,3);end
 G=struct('edges',edges,'from',{cell(numel(ctx.ids),1)},'to',{cell(numel(ctx.ids),1)});
 for k=1:size(edges,1)
     u=edges(k,1);v=edges(k,2);
