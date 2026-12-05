@@ -1,4 +1,4 @@
-function results = Run_CAR_T_Common_DAG()
+function results = Run_CAR_T_DAG_Membrane_Output()
 % Search for an inner-compartment Anderson circuit. Only Block 0 can use
 % reverse cytosolic enzyme reactions with a negative Puniya lower bound.
 % Other enzyme roles use +1 relative to the model's stoichiometry.
@@ -7,7 +7,7 @@ function results = Run_CAR_T_Common_DAG()
 % Optionally reuses a full forward CoA module catalog beside the script or
 % in a previous output directory. Its stoichiometry is revalidated against
 % this model. Membrane interfaces and all downstream results are rebuilt.
-% Results are written to CAR_T_Common_DAG under the current folder.
+% Results are written to CAR_T_DAG_Membrane_Output under the current folder.
 % Block 0S and Block 0F share one cytosolic DAG input pool.
 % The computational compartment uses the native c/m enzyme projection.
 %
@@ -20,12 +20,19 @@ function results = Run_CAR_T_Common_DAG()
 % 3. Search AMP-free enclosed S/F arms, and find two routes from the same
 %    cytosolic DAG to separate inlet carriers. Only the DAG pool may be
 %    shared between the arms. Also test direct inlets for the selected
-%    S/F signals. Report these as supply routes without an enzyme delay arm.
-%    Block 0S may involve AMP, and Block 0F remains AMP-free.
+%    S/F signals. An S inlet can feed the signal directly while an isolated
+%    forward enzyme drains one copy of it. Test all audited sink candidates
+%    and keep the inlet by itself as a fallback. These options have no
+%    separate enzyme delay arm. Block 0S may involve AMP; Block 0F is AMP-free.
 % 4. Reserve forward neuron entries and test
 %    independent counter drains. If none supports a neuron for a given
 %    counter formation/output, let the neuron's first reaction drain C.
-% 5. Join the forward GSH output.
+% 5. Search model-permitted exports with cytosolic GSH synthesis, then
+%    search for a suitable neuron ending at any of those export signals.
+%    In this mode, the carrier takes the place of a separate neuron sink.
+%    Only the declared NADP(H) pools may overlap with upstream blocks.
+%    Net-balanced recycled intermediates may need an initial seed.
+%    Keep the previous internal-output search as a diagnostic fallback.
 % A failed stage remains visible in the TXT and coverage CSVs.
 
 cfg=struct('maxParticipants',16,'maxCoreDepth',6,'maxCoreStates',30000, ...
@@ -38,9 +45,11 @@ cfg=struct('maxParticipants',16,'maxCoreDepth',6,'maxCoreStates',30000, ...
     'maxCounterLeakTests',20000,'maxCounters',70, ...
     'neuronMinDepth',2,'neuronMaxDepth',6,'maxNeuronPathStates',1000, ...
     'maxNeuronsPerCounter',12,'maxSteps',6,'maxFastConnectorSteps',8, ...
+    'maxReceiverSteps',3,'maxReceiverRoutesPerExport',4,'maxOutputPlans',200, ...
+    'maxTransportNeuronStates',8000,'neuronBufferedPoolIDs',["nadp[in]","nadph[in]"], ...
     'maxStates',8000,'maxExpansions',16000, ...
     'maxRoutesPerEndpoint',16,'maxInterfaceJoinTests',200000);
-outputDir=fullfile(pwd,'CAR_T_Common_DAG');
+outputDir=fullfile(pwd,'CAR_T_DAG_Membrane_Output');
 if ~isfolder(outputDir),mkdir(outputDir);end
 root=addCodeParent();
 modelName='Puniya2021_TNM1055.xml';
@@ -51,7 +60,7 @@ assert(exist('readCbModel','file')~=0,'Anderson:COBRA','COBRA readCbModel must b
 model=normalizeModel(readCbModel(modelPath));
 [base,comp,~,meta]=readModelLayout(model,modelPath);
 [R,P,known,~,sbmlEC]=readGrossStoichiometry(model,modelPath,meta);
-[ctx,mem,inputCtx]=prepareForwardModel(model,base,comp,R,P,known,sbmlEC,cfg);
+[ctx,mem,inputCtx,exports]=prepareForwardModel(model,base,comp,R,P,known,sbmlEC,cfg);
 I=poolIndex(ctx.ids,"coa[in]");
 [modules,mt,searchAudit]=loadForwardCatalog(ctx,I);
 if isempty(modules)
@@ -78,7 +87,7 @@ outside=endsWith(inputCtx.names(inputCtx.rx),"__cyt")|inputCtx.names(inputCtx.rx
 G0=buildInterfaceGraph(inputCtx,outside);
 fprintf('Block 0 | %d cytosolic reverse orientations available.\n',nnz(inputCtx.direction==-1));
 local=cell(numel(interfaceIDs),1);
-summaryRows=cell(numel(interfaceIDs),21);
+summaryRows=cell(numel(interfaceIDs),23);
 for k=1:numel(interfaceIDs)
     dirName=sprintf('Interface_%02d',interfaceIDs(k));
     folder=fullfile(outputDir,dirName);if ~isfolder(folder),mkdir(folder);end
@@ -86,21 +95,21 @@ for k=1:numel(interfaceIDs)
     fprintf('Interface %d/%d | antiport pair %d | S=%s F=%s.\n',k,numel(interfaceIDs), ...
         interfaceIDs(k),ctx.ids(spec.S),ctx.ids(spec.F));
     m=modules(spec.module);
-    local{k}=runForwardInterface(folder,ctx,G,inputCtx,G0,m,spec,mem,I,cfg);
+    local{k}=runForwardInterface(folder,ctx,G,inputCtx,G0,m,spec,mem,I,cfg,exports);
     a=local{k};
     summaryRows(k,:)={interfaceIDs(k),spec.module,a.branchPairs,a.counterCount,a.neuronCount, ...
         a.completeCount,a.stageLimit,string(dirName),a.independentNeurons,a.sharedNeurons,a.neuronLimit, ...
         a.dagRoutesS,a.dagRoutesF,a.sRails,a.fRails,a.dagArmsS,a.dagArmsF, ...
-        a.sDirectLinks,a.fDirectLinks,a.delayPairs,a.connectedCount};
+        a.sDirectLinks,a.fDirectLinks,a.delayPairs,a.connectedCount,a.sSinkPairs,a.membraneCount};
 end
 summary=cellTable(summaryRows,{'InterfaceID','ModuleID','MatchedBranchPairs','ForwardCounters', ...
     'ForwardNeurons','CompleteDesigns','StageLimitReached','ReportFolder', ...
     'IndependentDrainNeurons','NeuronEntryDrainNeurons','NeuronStageLimitReached', ...
     'DAGRoutesToS','DAGRoutesToF','AMPFreeSRails','AMPFreeFRails','SRailsWithDAG','FRailsWithDAG', ...
     'DAGToSDirectInletLinks','DAGToFDirectInletLinks','PairsWithBothDelayArms', ...
-    'DAGToGlutathioneConnections'}, ...
+    'DAGToGlutathioneConnections','PairsWithSSink','MembraneGSHConnections'}, ...
     {'double','double','double','double','double','double','logical','string','double','double','logical', ...
-    'double','double','double','double','double','double','double','double','double','double'});
+    'double','double','double','double','double','double','double','double','double','double','double','double'});
 writetable(summary,fullfile(outputDir,'10_Forward_Interface_Summary.csv'));
 reportFile=fullfile(outputDir,'Step_2_Results.txt');
 writeForwardSummary(reportFile,ctx,modules,height(mt),summary,local,outputDir,searchAudit,screenLimit,I,cfg,it);
@@ -113,7 +122,7 @@ function [modules,T,audit]=loadForwardCatalog(ctx,I)
 modules=[];T=table();audit=table();
 here=string(fileparts(mfilename('fullpath')));
 roots=unique([string(pwd) here],'stable');
-previous=["","CAR_T_Antiport_Connections","CAR_T_Dual_Inputs","CAR_T_DAG_Short_Branches","CAR_T_DAG_Extended_Branches", ...
+previous=["","CAR_T_Common_DAG_Sinks","CAR_T_Common_DAG","CAR_T_Antiport_Connections","CAR_T_Dual_Inputs","CAR_T_DAG_Short_Branches","CAR_T_DAG_Extended_Branches", ...
     "CAR_T_DAG_Block0","CAR_T_AMP_Free_Branches","CAR_T_Reverse_Block0", ...
     "CAR_T_Forward_Counter_Neuron","CAR_T_Forward_Enzymes"];
 for folder=previous
@@ -504,8 +513,9 @@ for a=reshape(producers,1,[])
 end
 end
 
-function mem=forwardMembranes(A,B,ids,lb,ub,known,idx,currency)
+function [mem,exports]=forwardMembranes(A,B,ids,lb,ub,known,idx,currency)
 mem=struct('outer',{},'inner',{},'rx',{},'direction',{},'parts',{},'counters',{},'pureExchange',{});
+exports=struct('outer',{},'inner',{},'rx',{},'direction',{},'parts',{});
 cyt=endsWith(ids,"[cyt]");inner=endsWith(ids,"[in]");
 [hasIn,other]=ismember(replace(ids,"[cyt]","[in]"),ids);
 [hasOut,cytCopy]=ismember(replace(ids,"[in]","[cyt]"),ids);
@@ -524,7 +534,13 @@ for o=reshape(idx,1,[])
         if (d==1&&ub(o)<=0)||(d==-1&&lb(o)>=0),continue;end
         n=net*d;
         back=find(inner&hasOut&~currency&n<-1e-8);
-        back=back(abs(n(back)+n(cytCopy(back)))<1e-8);
+        back=back(n(cytCopy(back))>1e-8&abs(n(back)+n(cytCopy(back)))<1e-8);
+        if pureExchange
+            for v=reshape(back,1,[])
+                exports(end+1)=struct('outer',cytCopy(v),'inner',v,'rx',o,'direction',d, ...
+                    'parts',parts); %#ok<AGROW>
+            end
+        end
         for u=reshape(find(cyt&hasIn&~currency&n<-1e-8),1,[])
             v=other(u);
             if ~inner(v)||n(v)<=1e-8||abs(n(u)+n(v))>1e-8,continue;end
@@ -535,22 +551,23 @@ for o=reshape(idx,1,[])
 end
 end
 
-function a=runForwardInterface(folder,ctx,G,inputCtx,G0,m,spec,mem,I,cfg)
+function a=runForwardInterface(folder,ctx,G,inputCtx,G0,m,spec,mem,I,cfg,exports)
 st=mem(spec.s);ft=mem(spec.f);
 motif=forwardMotif(m,st,ft,spec,I,ctx);
 scaffold=forwardScaffold(m,st,ft,spec,ctx);
 writetable(describeSignalSupply(spec,mem,ctx),fullfile(folder,'03_Direct_Signal_Supply.csv'));
-[slow,ss,sa,sd]=findBranchRails(motif.S,motif,ctx,cfg,"S",cfg.slowBranchReactions);
+[slow,ss,sa,sd,sSinks]=findBranchRails(motif.S,motif,ctx,cfg,"S",cfg.slowBranchReactions);
 [fast,fs,fa,fd]=findBranchRails(motif.F,motif,ctx,cfg,"F",cfg.fastBranchReactions);
 writetable(scaffold,fullfile(folder,'03_Anderson_Motif.csv'));
 writetable([sa;fa],fullfile(folder,'04_Branch_Terminal_Audit.csv'));
 writetable([sd;fd],fullfile(folder,'04_Branch_Depth_Coverage.csv'));
 
 dag=poolIndex(ctx.ids,"dag_hs[cyt]");
-% Keep the enzymatic rails and also let a balanced cytosolic route supply
-% the enclosed signal directly through a compatible alternative inlet.
-slow=addDirectSignalOption(slow,motif.S,spec.sSupply);
-fast=addDirectSignalOption(fast,motif.F,spec.fSupply);
+% Attach eligible sinks to direct S inlets independently of the search
+% for an enclosed producer. Both the inlet and the sink participate in
+% all subsequent overlap, reaction reuse and control checks.
+slow=addDirectSignalOptions(slow,motif.S,spec.sSupply,sSinks,ctx);
+fast=addDirectSignalOptions(fast,motif.F,spec.fSupply,[],ctx);
 writetable(describeBranchRails(slow,fast,ctx),fullfile(folder,'04_Branch_Rails.csv'));
 fprintf('Common DAG | %d S enzyme arms, %d F enzyme arms. Searching DAG to S.\n',ss.Kept,fs.Kept);
 [dagRoutesS,SL,SA]=searchArmConnectors(dag,[],slow,mem,motif,G0,inputCtx,cfg,spec.sSupply);
@@ -568,11 +585,29 @@ writetable(FA,fullfile(folder,'08_DAG_to_F_Coverage.csv'));
 writetable(BT,fullfile(folder,'04_Matched_Branches.csv'));
 fprintf('Common DAG | %d DAG-to-F links | %d isolated S/F pairs.\n',height(FL),height(BT));
 
-[counters,C,neurons,N,ca,nv,entryAudit,cs]=findCounterNeuronPairs(motif,ctx,cfg);
+[plans,membraneCoverage]=searchMembraneOutputs(exports,ctx,G,motif,cfg);
+writetable(describeMembranePlans(plans,ctx),fullfile(folder,'09_Membrane_Output_Plans.csv'));
+writetable(membraneCoverage,fullfile(folder,'09_Membrane_Output_Coverage.csv'));
+fprintf('Membrane output | %d receiver plans. Searching compatible counter/neuron paths.\n',numel(plans));
+[counters,C,neurons,N,ca,nv,entryAudit,cs]=findCounterNeuronPairs(motif,ctx,cfg,plans);
+writetable(nv,fullfile(folder,'06_Membrane_Neuron_Search_Coverage.csv'));
+membraneLimit=cs.LimitReached||any(nv.StateLimitReached|nv.CandidateLimitReached) ...
+    ||any(membraneCoverage.SearchCapReached);
+hasMembraneNeurons=~isempty(N);
+fprintf('Membrane output | %d compatible neuron/export candidates | %d unresolved balance tests.\n', ...
+    height(N),sum(nv.BalanceSolverUnresolved));
 [designs,ds]=joinDesigns(branches,neurons,counters,ctx,cfg);
-gsh=poolIndex(ctx.ids,"gthrd[in]");gssg=poolIndex(ctx.ids,"gthox[in]");
-[g,outc]=searchGlutathioneOutputs(gsh,gssg,N,ctx,motif,G,cfg);
-links=linkNeuronOutputs(g,neurons,counters,C,N,ctx);
+if hasMembraneNeurons
+    g=plans;outc=membraneCoverage;routeRole="Cytosolic_GSH_after_export";
+    links=linkMembranePlans(neurons,plans,ctx);
+else
+    [counters,C,neurons,N,ca,nv,entryAudit,cs]=findCounterNeuronPairs(motif,ctx,cfg);
+    [designs,ds]=joinDesigns(branches,neurons,counters,ctx,cfg);
+    gsh=poolIndex(ctx.ids,"gthrd[in]");gssg=poolIndex(ctx.ids,"gthox[in]");
+    [g,outc]=searchGlutathioneOutputs(gsh,gssg,N,ctx,motif,G,cfg);
+    links=linkNeuronOutputs(g,neurons,counters,C,N,ctx);
+    routeRole="Enclosed_GSH_fallback";
+end
 [connected,joinCapped]=joinInterfaces(designs,branches,N,g,links,ctx,cfg);
 complete=connected(connected.DelayArmsAssigned,:);
 writetable(C,fullfile(folder,'05_Counter_Candidates.csv'));
@@ -582,7 +617,7 @@ writetable(nv,fullfile(folder,'06_Neuron_Search_Coverage.csv'));
 writetable(entryAudit,fullfile(folder,'06_Neuron_Entry_Audit.csv'));
 writetable(designs,fullfile(folder,'07_Branch_Counter_Neuron_Designs.csv'));
 writetable(struct2table([ss;fs;bs;cs;ds]),fullfile(folder,'07_Design_Coverage.csv'));
-writetable(describeRoutes(g,ctx,"m_Nd_to_GSH_via_GTHS"),fullfile(folder,'09_Glutathione_Routes.csv'));
+writetable(describeRoutes(g,ctx,routeRole),fullfile(folder,'09_Glutathione_Routes.csv'));
 writetable(outc,fullfile(folder,'09_Glutathione_Coverage.csv'));
 writetable(links,fullfile(folder,'09_Glutathione_Neuron_Links.csv'));
 writetable(connected,fullfile(folder,'10_DAG_To_Glutathione_Connections.csv'));
@@ -597,20 +632,23 @@ a=struct('branchPairs',height(BT),'counterCount',height(C),'neuronCount',height(
     'dagArmsF',numel(unique(FL.RailID(~FL.DirectSignalInlet))), ...
     'sDirectLinks',nnz(SL.DirectSignalInlet),'fDirectLinks',nnz(FL.DirectSignalInlet), ...
     'delayPairs',nnz(BT.DelayArmsAssigned),'connectedCount',height(connected), ...
+    'sSinkPairs',nnz(BT.SSinkReactionID~=""),'membraneCount',height(connected)*hasMembraneNeurons, ...
     'independentNeurons',sum(N.DrainMode=="IndependentDrain"), ...
     'sharedNeurons',sum(N.DrainMode=="NeuronEntryDrain"),'neuronLimit',neuronLimit, ...
     'completeCount',height(complete),'stageLimit',any([ss.LimitReached,fs.LimitReached,bs.LimitReached, ...
-    cs.LimitReached,ds.LimitReached,joinCapped,neuronLimit]) ...
+    cs.LimitReached,ds.LimitReached,joinCapped,neuronLimit,membraneLimit]) ...
     ||any(SA.SearchCapReached)||any(FA.SearchCapReached)||any(outc.SearchCapReached),'reportFile',file);
 end
 
-function arms=addDirectSignalOption(arms,signal,ports)
-% An empty enzyme path denotes supply by transport to the signal itself.
-% The inlet still needs a DAG connector and a compatible partner arm.
-if ~isempty(ports)
+function arms=addDirectSignalOptions(arms,signal,ports,sinks,ctx)
+if isempty(ports),return;end
+for sink=reshape(sinks,1,[])
     arms(end+1)=struct('id',numel(arms)+1,'input',signal,'trace',signal, ...
-        'signal',signal,'path',[],'parts',signal);
+        'signal',signal,'path',sink,'parts',ctx.parts{sink},'directInlet',true); %#ok<AGROW>
 end
+% Keep the same transport-only option if all sink variants fail the join.
+arms(end+1)=struct('id',numel(arms)+1,'input',signal,'trace',signal, ...
+    'signal',signal,'path',[],'parts',signal,'directInlet',true);
 end
 
 function motif=forwardMotif(m,st,ft,spec,I,ctx)
@@ -663,10 +701,12 @@ cleanup=onCleanup(@()fclose(fid)); %#ok<NASGU>
 report(fid,'BLOCK 0 -> FAST/SLOW BRANCHES -> ANDERSON CANCELLER -> CONSUMING COUNTER -> ONE CONSUMING NEURON -> GLUTATHIONE');
 report(fid,'Direction policy: Block 0 can use model-permitted reverse cytosolic enzymes. All other enzymes use +1 relative to model.S. Transport follows model bounds.');
 report(fid,'Input policy: one cytosolic DAG pool supplies two distinct connectors and inlet carriers for S and F.');
+report(fid,'The membrane output search selects the neuron endpoint, export, and cytosolic GSH receiver together.');
+report(fid,['Buffered pools for the neuron search: ' char(joinText(ctx.ids(ctx.neuronBufferedPools),'; '))]);
 report(fid,sprintf('Compatible antiport/canceller pairs: %d. Maximum forward adapter steps per feed: %d.', ...
     height(interfaces),cfg.maxGateAdapterSteps));
 report(fid,'See 02_Antiport_Connections.csv for partial interface pairs and 02_Antiport_Coverage.csv for search bounds.');
-report(fid,'A direct inlet can supply a signal from DAG without a separate enclosed delay arm.');
+report(fid,'Direct S inlets are also tested with independent single-copy chemical sinks. A sink alone gives no enclosed enzyme delay arm.');
 report(fid,sprintf('Forward CoA modules: %d; membrane configurations tested downstream: %d; complete designs: %d.', ...
     moduleCount,height(T),sum(T.CompleteDesigns)));
 report(fid,sprintf('Core coverage cap reached: %d; membrane screen or retention cap reached: %d.', ...
@@ -678,8 +718,8 @@ if height(interfaces)>height(T)
     report(fid,sprintf('Downstream search was limited to the first %d ranked pairs.',height(T)));
 end
 if ~isempty(local)
-    [~,ix]=sortrows([-T.CompleteDesigns -T.DAGToGlutathioneConnections -T.PairsWithBothDelayArms ...
-        -T.MatchedBranchPairs -T.SRailsWithDAG -T.DAGToSDirectInletLinks -T.FRailsWithDAG ...
+    [~,ix]=sortrows([-T.MembraneGSHConnections -T.CompleteDesigns -T.DAGToGlutathioneConnections -T.PairsWithBothDelayArms ...
+        -T.PairsWithSSink -T.MatchedBranchPairs -T.SRailsWithDAG -T.DAGToSDirectInletLinks -T.FRailsWithDAG ...
         -T.ForwardNeurons T.InterfaceID]);
     report(fid,sprintf('Best retained interface: %d. Full per-interface reports are in %s.',T.InterfaceID(ix(1)),root));
     report(fid,fileread(local{ix(1)}.reportFile));
@@ -717,7 +757,7 @@ else
 end
 end
 
-function [ctx,mem,inputCtx]=prepareForwardModel(model,base,comp,R,P,known,sbmlEC,cfg)
+function [ctx,mem,inputCtx,exports]=prepareForwardModel(model,base,comp,R,P,known,sbmlEC,cfg)
 n=numel(model.rxns);c=comp=="c";m=comp=="m";
 [iBase,ir]=unique(base(c|m),'stable');
 [oBase,orr]=unique(base(c),'stable');
@@ -774,7 +814,7 @@ projected=struct('mets',{cellstr(ids)},'metNames',{cellstr(metNames)},'rxns',{ce
     'grRules',{[model.grRules(source);{'BBOX1'}]},'rules',{[model.rules(source);{''}]}, ...
     'genes',{model.genes});
 currency=ismember(lower(regexprep(ids,'\[(in|cyt)\]$','')),defaultCurrencyIDs());
-mem=forwardMembranes(A,B,ids,low,high,present,ni+no+(1:nt),currency);
+[mem,exports]=forwardMembranes(A,B,ids,low,high,present,ni+no+(1:nt),currency);
 enzyme=[(1:ni+no)';bbox];
 rx=enzyme(high(enzyme)>0);direction=ones(numel(rx),1);
 U=A(:,rx);V=B(:,rx);parts=cell(numel(rx),1);scale=nan(numel(rx),1);
@@ -803,6 +843,7 @@ assert(all(ctx.direction==1),'Anderson:Direction','An enzyme orientation is not 
 ctx.reportContext=struct('model',projected,'R',A,'P',B,'codes',{codes});
 % Use gross sides so that even a reaction with zero net AMP turnover
 % is excluded from the branch stages. Block 0 has its own graph.
+ctx.neuronBufferedPools=find(ismember(ids,cfg.neuronBufferedPoolIDs));
 ctx.branchAMP=poolIndex(ids,["amp[cyt]","amp[in]"]);
 ctx.branchAllows=~full(any(U(ctx.branchAMP,:)+V(ctx.branchAMP,:)>1e-8,1))';
 % Keep every forward orientation at the same index for report and join
@@ -828,13 +869,18 @@ end
 
 function [branches,T,scan]=joinCommonDAGArms(dag,slow,fast,mem,SL,FL,dagRoutesS,dagRoutesF,inputCtx,ctx,cfg)
 branches=struct('slow',{},'fast',{},'dagRouteS',{},'dagRouteF',{},'rx',{}, ...
-    'parts',{},'controlledRx',{},'memS',{},'memF',{},'delayArmsAssigned',{});
-rows=cell(0,20);scan=searchCount("common_DAG_pairs");
+    'parts',{},'controlledRx',{},'memS',{},'memF',{},'delayArmsAssigned',{},'sSinkAssigned',{});
+rows=cell(0,22);scan=searchCount("common_DAG_pairs");
 for i=1:height(SL)
     s=slow(SL.RailID(i));sRoute=dagRoutesS(SL.RouteID(i));
     u=mem(SL.MembraneIndex(i));
     slowRx=[ctx.rx(s.path(:));inputCtx.rx(sRoute.path(:));u.rx];
     slowParts=union(u.parts,union(s.parts,sRoute.parts));
+    sSink="";sProducts="";
+    if ~isempty(s.path)
+        sSink=rxText(s.path(end),ctx);
+        sProducts=joinText(ctx.ids(sinkSignalProducts(s.path(end),ctx)),';');
+    end
     for j=1:height(FL)
         if scan.Tests>=cfg.maxBranchPairTests||numel(branches)>=cfg.maxBranchPairs
             scan.LimitReached=true;break;
@@ -851,12 +897,13 @@ for i=1:height(SL)
         delays=~SL.DirectSignalInlet(i)&&~FL.DirectSignalInlet(j);
         branches(end+1)=struct('slow',s.id,'fast',f.id,'dagRouteS',SL.RouteID(i), ...
             'dagRouteF',FL.RouteID(j),'rx',[slowRx;fastRx],'parts',union(slowParts,fastParts), ...
-            'controlledRx',controlledRx,'memS',u,'memF',t,'delayArmsAssigned',delays); %#ok<AGROW>
+            'controlledRx',controlledRx,'memS',u,'memF',t,'delayArmsAssigned',delays, ...
+            'sSinkAssigned',~isempty(s.path)); %#ok<AGROW>
         rows(end+1,:)={numel(branches),s.id,f.id,SL.RouteID(i),FL.RouteID(j),ctx.ids(s.input), ...
             ctx.ids(t.outer),ctx.ids(f.input),ctx.model.nativeID(t.rx),t.direction, ...
             numel(s.path),numel(f.path),ctx.ids(u.outer),ctx.ids(u.inner), ...
             ctx.model.nativeID(u.rx),u.direction,ctx.ids(dag), ...
-            SL.DirectSignalInlet(i),FL.DirectSignalInlet(j),delays}; %#ok<AGROW>
+            SL.DirectSignalInlet(i),FL.DirectSignalInlet(j),delays,sSink,sProducts}; %#ok<AGROW>
     end
     if scan.LimitReached,break;end
 end
@@ -865,9 +912,9 @@ T=cellTable(rows,{'BranchPairID','SlowRailID','FastRailID','DAGRouteS_ID','DAGRo
     'EnclosedSInput','CytosolicFCarrier','EnclosedFInput','FInputTransportReactionID', ...
     'FInputTransportDirection','SlowReactions','FastReactions','CytosolicSCarrier', ...
     'EnclosedSCarrier','SInputTransportReactionID','SInputTransportDirection','SharedInputID', ...
-    'SDirectSignalInlet','FDirectSignalInlet','DelayArmsAssigned'}, ...
+    'SDirectSignalInlet','FDirectSignalInlet','DelayArmsAssigned','SSinkReactionID','SSinkProductIDs'}, ...
     {'double','double','double','double','double','string','string','string','string','double', ...
-    'double','double','string','string','string','double','string','logical','logical','logical'});
+    'double','double','string','string','string','double','string','logical','logical','logical','string','string'});
 end
 
 function writeInnerReport(file,ctx,motif,scaffold,slow,fast,mem,branches,D,counters,neurons,C,N, ...
@@ -878,9 +925,12 @@ cleanup=onCleanup(@()fclose(fid)); %#ok<NASGU>
 report(fid,'COMMON CYTOSOLIC DAG INPUT -> S/F -> ANDERSON -> COUNTER -> NEURON -> GLUTATHIONE');
 report(fid,'The two Block 0 connectors use the same cytosolic DAG pool and distinct inlet carriers.');
 report(fid,'Both S and F signal pools are enclosed. Each output antiport exchanges its signal for a separate imported feed or precursor.');
-report(fid,'Direct signal inlets can have a DAG connector and no separate enzyme delay arm. They are marked in 04_Matched_Branches.csv.');
+report(fid,'Direct S signal inlets can have an independent chemical sink. Sink IDs and products are recorded in 04_Matched_Branches.csv.');
 report(fid,'S and F are forward only and AMP-free. Block 0S may use AMP. Block 0F excludes AMP.');
 report(fid,'The two Block 0 connectors may use model-permitted reverse cytosolic enzyme reactions.');
+report(fid,'For membrane outputs, export provides the neuron output drain. The receiver makes GSH in the cytosol.');
+report(fid,sprintf('Membrane-output search | up to %d neuron reactions and %d cytosolic receiver reactions.', ...
+    cfg.neuronMaxDepth,cfg.maxReceiverSteps));
 report(fid,sprintf('Enzyme delay arms use %d S reactions and %d F reactions, including their respective sinks.', ...
     cfg.slowBranchReactions,cfg.fastBranchReactions));
 report(fid,sprintf('Connector bounds | DAG to S %d reactions | DAG to F %d reactions before transport.', ...
@@ -888,11 +938,11 @@ report(fid,sprintf('Connector bounds | DAG to S %d reactions | DAG to F %d react
 step2Section(fid,'SEARCH COUNTS');
 report(fid,sprintf('DAG links to S %d (direct signal inlets %d) | DAG links to F %d (direct signal inlets %d).', ...
     height(SL),nnz(SL.DirectSignalInlet),height(FL),nnz(FL.DirectSignalInlet)));
-report(fid,sprintf('Isolated common-DAG pairs %d | pairs with two delay arms %d | counter/neuron matches %d.', ...
-    numel(branches),nnz([branches.delayArmsAssigned]),height(D)));
+report(fid,sprintf('Isolated common-DAG pairs %d | pairs with a chemical S sink %d | pairs with two delay arms %d | counter/neuron matches %d.', ...
+    numel(branches),nnz([branches.sSinkAssigned]),nnz([branches.delayArmsAssigned]),height(D)));
 report(fid,sprintf('DAG-to-glutathione connections %d | complete structural designs with two delay arms %d | output join cap reached %d.', ...
     height(connected),nnz(connected.DelayArmsAssigned),joinCapped));
-report(fid,'The two 08 coverage CSVs record membrane availability, graph distance, balance tests and search caps.');
+report(fid,'See 06_Membrane_Neuron_Search_Coverage.csv and 09_Membrane_Output_Coverage.csv for search bounds.');
 printCounterSummary(fid,C,N);
 
 if ~isempty(branches)
@@ -900,9 +950,12 @@ if ~isempty(branches)
         costs=arrayfun(@(k)numel(dagRoutesS(k).path),connected.DAGRouteS_ID) ...
             +arrayfun(@(k)numel(dagRoutesF(k).path),connected.DAGRouteF_ID) ...
             +arrayfun(@(k)numel(outputs(k).path),connected.OutputRouteID);
-        [~,order]=sortrows([-double(connected.DelayArmsAssigned),costs(:)]);
+        withSink=[branches(D.BranchPairID(connected.Stage7DesignID)).sSinkAssigned];
+        [~,order]=sortrows([-double(connected.DelayArmsAssigned),-double(withSink(:)),costs(:)]);
     else
         order=unique([D.BranchPairID(:);find([branches.delayArmsAssigned])';(1:numel(branches))'],'stable');
+        hasSink=[branches(order).sSinkAssigned];
+        order=[order(hasSink(:));order(~hasSink(:))];
     end
     for rank=1:min(10,numel(order))
         g=[];c=[];n=[];nr=N([],:);cid=0;status="COMMON-DAG INPUTS CONNECTED";
@@ -920,7 +973,8 @@ if ~isempty(branches)
             if isempty(g)
                 for j=reshape(links.OutputRouteID(links.NeuronID==N.NeuronID(nn)),1,[])
                     trial=outputs(j);
-                    if ~any(ismember(ctx.rx(trial.path),b.rx))&&isempty(intersect(trial.parts,b.parts))
+                    if ~any(ismember(ctx.rx(trial.path),b.rx)) ...
+                            &&isempty(setdiff(intersect(trial.parts,b.parts),n.buffered))
                         g=trial;break;
                     end
                 end
@@ -970,17 +1024,25 @@ end
 if ~isempty(s)
     r.signalIndices=[r.signalIndices memS.outer];
     r.signalLabels=[r.signalLabels "m_in_S_cyt"];
-    if isempty(s.path)
+    if s.directInlet
         r.signalIndices=[r.signalIndices s.input];r.signalLabels=[r.signalLabels "m_in_S"];
     else
         [ix,sl,sr]=labelConversions(s.trace,"m_in_S","m_S","r_S");
         r.signalIndices=[r.signalIndices ix];r.signalLabels=[r.signalLabels sl];
     end
+    if ~isempty(s.path)
+        products=sinkSignalProducts(s.path(end),ctx);
+        labels="m_Sr";
+        if numel(products)>1,labels=numberedLabels("m_Sr_",numel(products));end
+        if ~isempty(products)
+            r.signalIndices=[r.signalIndices products(:)'];r.signalLabels=[r.signalLabels labels];
+        end
+    end
 end
 if ~isempty(f)
     r.signalIndices=[r.signalIndices memF.outer];
     r.signalLabels=[r.signalLabels "m_in_F_cyt"];
-    if isempty(f.path)
+    if f.directInlet
         r.signalIndices=[r.signalIndices f.input];r.signalLabels=[r.signalLabels "m_in_F"];
     else
         [ix,fl,fr]=labelConversions(f.trace,"m_in_F","m_F","r_F");
@@ -1001,11 +1063,16 @@ end
 if ~isempty(n)
     tr=poolIndex(ctx.ids,split(string(N.MetabolitePath)," -> "));
     [ix,nl,nr]=labelConversions(tr(:)',"m_Nin_1","m_N","r_N");
+    if n.outputID>0,nr=nr(1:end-1);end
     r.signalIndices=[r.signalIndices ix tr(1) tr(end)];
     r.signalLabels=[r.signalLabels nl "m_c" "m_out"];
 end
 if ~isempty(output)
     mid=output.trace(2:end-1);
+    if isfield(output,'transport')
+        r.signalIndices=[r.signalIndices output.start];
+        r.signalLabels=[r.signalLabels "m_Nd_1_cyt"];
+    end
     r.signalIndices=[r.signalIndices mid output.target];
     r.signalLabels=[r.signalLabels numberedLabels("m_GSHmid_",numel(mid)) "m_GSH"];
 end
@@ -1030,15 +1097,21 @@ else
 end
 step2Section(fid,'FAST AND SLOW BRANCHES');
 if ~isempty(s)
-    if isempty(s.path)
-        report(fid,'  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.');
+    if s.directInlet
+        report(fid,'  The S inlet supplies m_Sd directly.');
+        if isempty(s.path)
+            report(fid,'  No independent S sink is assigned to this candidate.');
+        else
+            report(fid,'  An independent chemical sink consumes m_Sd in parallel with the S antiport.');
+            printReportPath(fid,s.path,"r_Sr",ctx,r);
+        end
     else
         report(fid,sprintf('  Enclosed S arm | %d reactions including its sink.',numel(s.path)));
         printReportPath(fid,s.path,sr,ctx,r);
     end
 end
 if ~isempty(f)
-    if isempty(f.path)
+    if f.directInlet
         report(fid,'  F is supplied directly to m_Fd by the inlet. No enclosed F delay arm is assigned.');
     else
         report(fid,sprintf('  Enclosed F arm | %d reactions including its sink.',numel(f.path)));
@@ -1060,6 +1133,11 @@ step2Section(fid,'OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE');
 if isempty(output)
     report(fid,'  No isolated glutathione connector is assigned to this candidate.');
 else
+    if isfield(output,'transport')
+        t=output.transport;
+        report(fid,'  The membrane export drains the enclosed neuron output.');
+        step2PrintReaction(fid,'r_T_N_1',t.rx,t.direction,r);
+    end
     printInterfaceBlock(fid,output,"r_GSH",ctx,r,true);
 end
 end
@@ -1087,13 +1165,20 @@ printReportPath(fid,c.path,labels(1:numel(c.path)),ctx,r);
 if c.mode=="NeuronEntryDrain"
     report(fid,sprintf('  %s also drains C. Combine that consumption in one rate term.',neuronLabels(1)));
 end
+if n.outputID>0
+    report(fid,'  The output drain is the membrane carrier r_T_N_1 printed below.');
+    if ~isempty(n.seed)
+        report(fid,['  Initial recycled metabolite pools: ' char(joinText(ctx.ids(n.seed),'; '))]);
+    end
+    report(fid,['  Neuron flux multipliers per counter molecule: ' char(joinText(compose('%.9g',n.flux),'; '))]);
+end
 printReportPath(fid,n.path,neuronLabels,ctx,r);
 end
 
 
 
-function [rails,scan,audit,depthTable]=findBranchRails(target,motif,ctx,cfg,role,armLength)
-rails=struct('id',{},'input',{},'trace',{},'signal',{},'path',{},'parts',{});
+function [rails,scan,audit,depthTable,sinks]=findBranchRails(target,motif,ctx,cfg,role,armLength)
+rails=struct('id',{},'input',{},'trace',{},'signal',{},'path',{},'parts',{},'directInlet',{});
 scan=searchCount(role+"_branch_rail");
 delta=ctx.B(target,:)-ctx.A(target,:);
 terminal=find(abs(delta)>1e-8);
@@ -1149,7 +1234,7 @@ for d=1:armLength-1
                 if d+1==armLength
                     if kept<cfg.maxBranchRailsPerDepth
                         rails(end+1)=struct('id',numel(rails)+1,'input',input,'trace',trace,'signal',target, ...
-                            'path',path,'parts',parts); %#ok<AGROW>
+                            'path',path,'parts',parts,'directInlet',false); %#ok<AGROW>
                         kept=kept+1;
                     else
                         railCap=true;
@@ -1184,20 +1269,40 @@ end
 
 
 function T=describeBranchRails(slow,fast,ctx)
-rows=cell(0,13);
+rows=cell(0,14);
 for role=["S","F"]
     rails=slow;if role=="F",rails=fast;end
     for k=1:numel(rails)
-        r=rails(k);direct=isempty(r.path);sink="";
-        if ~direct,sink=rxText(r.path(end),ctx);end
+        r=rails(k);sink="";products="";
+        if ~isempty(r.path)
+            sink=rxText(r.path(end),ctx);
+            products=joinText(ctx.ids(sinkSignalProducts(r.path(end),ctx)),';');
+        end
         rows(end+1,:)={role,r.id,ctx.ids(r.input),ctx.ids(r.signal),max(0,numel(r.path)-1),numel(r.path), ...
             joinText(ctx.ids(r.trace),' -> '),rxText(r.path,ctx),dirText(r.path,ctx), ...
-            eqText(r.path,ctx),sink,all(ctx.known(r.path)),direct}; %#ok<AGROW>
+            eqText(r.path,ctx),sink,all(ctx.known(r.path)),r.directInlet,products}; %#ok<AGROW>
     end
 end
 T=cellTable(rows,{'Arm','RailID','InputID','SignalID','ConversionCount','TotalReactionsWithSink', ...
-    'MetabolitePath','ReactionIDs','Directions','Equations','SinkReactionID','GrossKnown','DirectSignalInlet'}, ...
-    {'string','double','string','string','double','double','string','string','string','string','string','logical','logical'});
+    'MetabolitePath','ReactionIDs','Directions','Equations','SinkReactionID','GrossKnown','DirectSignalInlet','SinkProductIDs'}, ...
+    {'string','double','string','string','double','double','string','string','string','string','string','logical','logical','string'});
+end
+
+function products=sinkSignalProducts(o,ctx)
+% Label noncurrency net products. Leave a redox pair's product unlabeled
+% when its partner is consumed in the same reaction. Both still appear in
+% the full equation and count in metabolite overlap checks.
+net=ctx.B(:,o)-ctx.A(:,o);
+products=find(net>1e-8&~ctx.currency);
+pairs=["q10" "q10h2";"fad" "fadh2";"nad" "nadh";"nadp" "nadph"];
+met=erase(ctx.ids,"[in]");
+for k=1:size(pairs,1)
+    if any(net<-1e-8&met==pairs(k,1))
+        products=products(met(products)~=pairs(k,2));
+    elseif any(net<-1e-8&met==pairs(k,2))
+        products=products(met(products)~=pairs(k,1));
+    end
+end
 end
 
 
@@ -1213,9 +1318,11 @@ for b=1:numel(branches)
         scan.Tests=scan.Tests+1;
         neuron=neurons(n);c=counters(neuron.counter);
         downstreamRx=[ctx.rx(c.path(:));ctx.rx(neuron.path(:))];
-        rx=[branch.rx(:);downstreamRx];
+        rx=[branch.rx(:);downstreamRx;neuron.outputRx(:)];
+        if neuron.outputID>0,rx=ctx.model.nativeID(rx);end
         enzymeRx=[branch.controlledRx(:);downstreamRx];
-        if numel(unique(rx))~=numel(rx)||~isempty(intersect(branch.parts,union(c.parts,neuron.parts))) ...
+        overlap=setdiff(intersect(branch.parts,union(c.parts,neuron.parts)),neuron.buffered);
+        if numel(unique(rx))~=numel(rx)||~isempty(overlap) ...
                 ||~controlsOK(enzymeRx,ctx),continue;end
         rows(end+1,:)={size(rows,1)+1,b,neuron.counter,n,ctx.ids(c.output)}; %#ok<AGROW>
     end
@@ -1228,11 +1335,12 @@ end
 
 
 
-function [counters,C,neurons,N,formationAudit,coverage,entryAudit,scan]=findCounterNeuronPairs(motif,ctx,cfg)
+function [counters,C,neurons,N,formationAudit,coverage,entryAudit,scan]=findCounterNeuronPairs(motif,ctx,cfg,plans)
+membraneMode=nargin==4;
 counters=struct('output',{},'path',{},'parts',{},'mode',{});
-neurons=struct('counter',{},'path',{},'parts',{});
-counterRows=cell(0,13);neuronRows=cell(0,14);
-formationRows=cell(0,8);coverageRows=cell(0,10);entryRows=cell(0,10);
+neurons=struct('counter',{},'path',{},'parts',{},'outputID',{},'outputRx',{},'seed',{},'flux',{},'buffered',{});
+counterRows=cell(0,13);neuronRows=cell(0,17);
+formationRows=cell(0,8);coverageRows=cell(0,11);entryRows=cell(0,10);
 scan=searchCount("counter");leakTests=0;independentKept=0;
 orientations=find(ctx.A(motif.I,:)-ctx.B(motif.I,:)>1e-8);
 for o=reshape(orientations,1,[])
@@ -1252,7 +1360,9 @@ for o=reshape(orientations,1,[])
     oldCount=numel(counters);
     for c=reshape(products,1,[])
         formation=struct('output',c,'path',o,'parts',ctx.parts{o},'mode',"NeuronEntryDrain");
-        [entries,baseAudit]=neuronEntries(formation,motif,ctx);
+        entryMotif=motif;
+        if membraneMode,entryMotif.parts=setdiff(entryMotif.parts,ctx.neuronBufferedPools);end
+        [entries,baseAudit]=neuronEntries(formation,entryMotif,ctx);
         foundIndependent=false;
         leaks=ctx.from{c};
         for leak=reshape(leaks(ctx.known(leaks)),1,[])
@@ -1266,7 +1376,7 @@ for o=reshape(orientations,1,[])
             candidate=struct('output',c,'path',[o leak], ...
                 'parts',union(formation.parts,ctx.parts{leak}),'mode',"IndependentDrain");
             [starts,entryCheck]=entriesWithDrain(entries,baseAudit,candidate,ctx);
-            [paths,sc]=scanNeuron(starts,candidate,motif,ctx,cfg);
+            [paths,sc]=scanPaths(starts,candidate);
             recordCandidate(candidate,paths,sc,entryCheck,true);
             foundIndependent=foundIndependent||~isempty(paths);
             independentKept=independentKept+1;
@@ -1274,7 +1384,7 @@ for o=reshape(orientations,1,[])
         if ~foundIndependent
             % The first conversion consumes C and is stored only in the
             % neuron path. The counter path stores only its formation.
-            [paths,sc]=scanNeuron(entries,formation,motif,ctx,cfg);
+            [paths,sc]=scanPaths(entries,formation);
             recordCandidate(formation,paths,sc,baseAudit,~isempty(paths));
         end
         if scan.LimitReached,break;end
@@ -1297,19 +1407,28 @@ C=cellTable(counterRows,{'CounterID','I_ID','C_ID','FormationReactionID','Format
 N=cellTable(neuronRows,{'NeuronID','CounterID','InputC_ID','NeuronOutputID','ConversionCount', ...
     'ConversionReactionIDs','ConversionDirections','MetabolitePath','ConversionEquations', ...
     'OutputRemovalReactionID','OutputRemovalDirection','OutputRemovalEquation', ...
-    'DrainMode','CounterDrainReactionID'}, ...
-    {'double','double','string','string','double','string','string','string','string','string','double','string','string','string'});
+    'DrainMode','CounterDrainReactionID','MembraneOutputPlanID','InitialRecycledPools','NeuronFluxMultipliers'}, ...
+    {'double','double','string','string','double','string','string','string','string','string','double','string','string','string','double','string','string'});
 formationAudit=cellTable(formationRows,{'ReactionID','Direction','Equation','SharedOutsideI','Products', ...
     'CounterCandidates','Status','NeuronEntryDrainCounterCandidates'}, ...
     {'string','double','string','string','string','double','string','double'});
 coverage=cellTable(coverageRows,{'CounterID','InputC_ID','PathStates','NeuronCandidates', ...
     'StateLimitReached','CandidateLimitReached','DrainMode','FormationReactionID', ...
-    'IndependentDrainReactionID','EligibleFirstTransitions'}, ...
-    {'double','string','double','double','logical','logical','string','string','string','double'});
+    'IndependentDrainReactionID','EligibleFirstTransitions','BalanceSolverUnresolved'}, ...
+    {'double','string','double','double','logical','logical','string','string','string','double','double'});
 entryAudit=cellTable(entryRows,{'CounterID','InputC_ID','DrainMode','FormationReactionID', ...
     'IndependentDrainReactionID','EntryReactionID','EntryEquation','ForwardProducts', ...
     'OtherSharedMetabolites','Status'}, ...
     {'double','string','string','string','string','string','string','string','string','string'});
+
+    function [found,counts]=scanPaths(entries,candidate)
+        if membraneMode
+            [found,counts]=scanMembraneNeuron(entries,candidate,motif,ctx,cfg,plans);
+        else
+            [found,counts]=scanNeuron(entries,candidate,motif,ctx,cfg);
+            counts.unresolved=0;
+        end
+    end
 
     function recordCandidate(option,found,counts,firstAudit,keep)
         form=option.path(1);port=option.output;independent=numel(option.path)==2;
@@ -1327,20 +1446,31 @@ entryAudit=cellTable(entryRows,{'CounterID','InputC_ID','DrainMode','FormationRe
                 drainID,drainDirection,drainEq,independent,option.mode};
         end
         coverageRows(end+1,:)={cid,ctx.ids(port),counts.states,numel(found), ...
-            counts.stateLimit,counts.candidateLimit,option.mode,rxText(form,ctx),drainID,counts.entries};
+            counts.stateLimit,counts.candidateLimit,option.mode,rxText(form,ctx),drainID,counts.entries,counts.unresolved};
         for j=1:size(firstAudit,1)
             entryRows(end+1,:)=[{cid,ctx.ids(port),option.mode,rxText(form,ctx),drainID},firstAudit(j,:)];
         end
         for j=1:numel(found)
             rail=found(j);reactionPath=[rail.path rail.sink];
-            neurons(end+1)=struct('counter',cid,'path',reactionPath, ...
-                'parts',union(rail.parts,ctx.parts{rail.sink}));
+            planID=0;outputRx=[];seed=[];flux=[];buffered=[];
+            parts=rail.parts;
+            if membraneMode
+                planID=rail.outputID;seed=rail.seed;flux=rail.flux;buffered=ctx.neuronBufferedPools;
+                p=plans(planID);t=p.transport;
+                outputRx=[t.rx;ctx.rx(p.path(:))];parts=union(parts,p.parts);
+                sinkID=ctx.model.nativeID(t.rx);sinkDir=t.direction;sinkEq=membraneEquation(t,ctx);
+            else
+                parts=union(parts,ctx.parts{rail.sink});
+                sinkID=rxText(rail.sink,ctx);sinkDir=ctx.direction(rail.sink);sinkEq=eqText(rail.sink,ctx);
+            end
+            neurons(end+1)=struct('counter',cid,'path',reactionPath,'parts',parts, ...
+                'outputID',planID,'outputRx',outputRx,'seed',seed,'flux',flux,'buffered',buffered);
             effectiveDrain=drainID;
             if ~independent,effectiveDrain=rxText(rail.path(1),ctx);end
             neuronRows(end+1,:)={numel(neurons),cid,ctx.ids(port),ctx.ids(rail.trace(end)),numel(rail.path), ...
                 rxText(rail.path,ctx),dirText(rail.path,ctx),joinText(ctx.ids(rail.trace),' -> '), ...
-                eqText(rail.path,ctx),rxText(rail.sink,ctx),ctx.direction(rail.sink),eqText(rail.sink,ctx), ...
-                option.mode,effectiveDrain};
+                eqText(rail.path,ctx),sinkID,sinkDir,sinkEq,option.mode,effectiveDrain,planID, ...
+                joinText(ctx.ids(seed),';'),joinText(compose('%.9g',flux),';')};
         end
     end
 end
@@ -2151,7 +2281,12 @@ for d=1:height(designs)
             capped=true;break;
         end
         tests=tests+1;b=output(j);
-        if any(ismember(ctx.rx(b.path),br.rx))||~isempty(intersect(b.parts,br.parts)),continue;end
+        outputRx=ctx.rx(b.path(:));buffered=[];
+        if isfield(b,'transport')
+            outputRx=[b.transport.rx;outputRx];
+            buffered=ctx.neuronBufferedPools;
+        end
+        if any(ismember(outputRx,br.rx))||~isempty(setdiff(intersect(b.parts,br.parts),buffered)),continue;end
         rows(end+1,:)={size(rows,1)+1,designs.DesignID(d),br.dagRouteS,br.dagRouteF,j,br.delayArmsAssigned}; %#ok<AGROW>
     end
     if capped,break;end
@@ -2279,7 +2414,7 @@ end
 
 
 function [routes,links,audit]=searchArmConnectors(source,otherSignals,rails,mem,motif,G,ctx,cfg,supplyPorts)
-routes=emptyInterfaceRoutes();linkRows=cell(0,9);auditRows=cell(0,13);
+routes=emptyInterfaceRoutes();linkRows=cell(0,10);auditRows=cell(0,13);
 cache=containers.Map('KeyType','char','ValueType','any');
 routeID=containers.Map('KeyType','char','ValueType','double');
 domain=false(numel(ctx.rx),1);domain(G.edges(:,3))=true;
@@ -2289,7 +2424,7 @@ end
 motifNative=ctx.model.nativeID(motif.rx);
 allNative=ctx.model.nativeID(ctx.rx);
 for k=1:numel(rails)
-    r=rails(k);armRx=ctx.rx(r.path(:));direct=isempty(r.path);
+    r=rails(k);armRx=ctx.rx(r.path(:));direct=r.directInlet;
     if direct
         ports=reshape(supplyPorts,1,[]);
     else
@@ -2347,7 +2482,7 @@ for k=1:numel(rails)
                 routes(end+1)=a;routeID(key)=numel(routes); %#ok<AGROW>
             end
             linkRows(end+1,:)={r.id,routeID(key),port,ctx.ids(a.target),ctx.ids(r.input), ...
-                numel(a.path),memID,memDirection,direct}; %#ok<AGROW>
+                numel(a.path),memID,memDirection,direct,~isempty(r.path)}; %#ok<AGROW>
         end
         auditRows(end+1,:)={r.id,ctx.ids(source),ctx.ids(r.input),ctx.ids(target),memID,memDirection, ...
             sc.distance,sc.tests,sc.unresolved,numel(found),sc.capped,status,direct}; %#ok<AGROW>
@@ -2358,9 +2493,11 @@ for k=1:numel(rails)
     end
 end
 links=cellTable(linkRows,{'RailID','RouteID','MembraneIndex','CytosolicTarget','ArmInput', ...
-    'ConnectorSteps','MembraneReactionID','MembraneDirection','DirectSignalInlet'}, ...
-    {'double','double','double','string','string','double','string','double','logical'});
-links=sortrows(links,{'DirectSignalInlet','ConnectorSteps','RailID','RouteID','MembraneIndex'});
+    'ConnectorSteps','MembraneReactionID','MembraneDirection','DirectSignalInlet','SinkAssigned'}, ...
+    {'double','double','double','string','string','double','string','double','logical','logical'});
+[~,order]=sortrows([double(links.DirectSignalInlet),-double(links.SinkAssigned), ...
+    links.ConnectorSteps,links.RailID,links.RouteID,links.MembraneIndex]);
+links=links(order,:);
 audit=cellTable(auditRows,{'RailID','SourceID','ArmInput','CytosolicTarget','MembraneReactionID', ...
     'MembraneDirection','GraphDistance','BalanceTests','SolverUnresolved','RoutesRetained', ...
     'SearchCapReached','Status','DirectSignalInlet'}, ...
@@ -2385,6 +2522,226 @@ for d=first:cfg.maxSteps
     sc.unresolved=sc.unresolved+coverage.unresolved;
     sc.capped=sc.capped||coverage.capped;
 end
+end
+
+function [plans,coverage]=searchMembraneOutputs(exports,ctx,G,motif,cfg)
+% Search outward from every native, model-permitted export orientation.
+% The cytosolic receiver must end in de novo GSH synthesis.
+plans=struct('start',{},'target',{},'path',{},'trace',{},'parts',{},'flux',{},'net',{}, ...
+    'overlap',{},'transport',{});
+rows=cell(0,10);
+gsh=poolIndex(ctx.ids,"gthrd[cyt]");
+gssg=poolIndex(ctx.ids,"gthox[cyt]");
+cyt=endsWith(ctx.ids,"[cyt]");
+domain=~full(any(ctx.A(~cyt,:)+ctx.B(~cyt,:)>1e-8,1))';
+terminal=ctx.model.nativeID(ctx.rx)=="GTHS"&full(ctx.B(gsh,:)>1e-8)';
+assert(any(domain&terminal&ctx.known),'Anderson:Glutathione','Cytosolic GTHS is missing.');
+policy=domain&(full(ctx.B(gsh,:)<=1e-8)'|terminal) ...
+    &full(all(ctx.A([gsh gssg],:)<=1e-8,1))'&full(ctx.B(gssg,:)<=1e-8)';
+motifIDs=ctx.model.nativeID(motif.rx);
+native=ctx.model.nativeID(ctx.rx);
+allowedBase=policy&ctx.known&~ismember(native,motifIDs) ...
+    &~full(any(ctx.A(motif.parts,:)+ctx.B(motif.parts,:)>1e-8,1))';
+distance=reverseDistances(gsh,allowedBase,G);
+cfg.maxSteps=cfg.maxReceiverSteps;
+cfg.maxRoutesPerEndpoint=cfg.maxReceiverRoutesPerExport;
+if ~isempty(exports)
+    [~,order]=sort(distance([exports.outer]));
+else
+    order=[];
+end
+for j=reshape(order,1,[])
+    t=exports(j);tid=ctx.model.nativeID(t.rx);
+    status="no_graph_path";tests=0;unresolved=0;kept=0;capped=false;
+    if ismember(tid,motifIDs)||~isempty(intersect(t.parts,motif.parts))
+        status="overlap_with_canceller";
+    elseif distance(t.outer)<=cfg.maxSteps&&t.outer~=gsh
+        if numel(plans)>=cfg.maxOutputPlans
+            status="plan_limit";capped=true;
+        else
+            blocked=setdiff(t.parts,t.outer);
+            allowed=allowedBase&native~=tid&full(ctx.B(t.outer,:)<=1e-8)' ...
+                &~full(any(ctx.A(blocked,:)+ctx.B(blocked,:)>1e-8,1))';
+            runCfg=cfg;
+            runCfg.maxRoutesPerEndpoint=min(runCfg.maxRoutesPerEndpoint,cfg.maxOutputPlans-numel(plans));
+            [routes,sc]=findInputRoutesByDepth(t.outer,gsh,allowed,ctx,motif,G,runCfg);
+            tests=sc.tests;unresolved=sc.unresolved;capped=sc.capped;
+            for k=1:numel(routes)
+                r=routes(k);
+                r.parts=union(r.parts,t.parts);
+                r.transport=t;
+                plans(end+1)=r; %#ok<AGROW>
+                kept=kept+1;
+            end
+            status="no_balanced_receiver";
+            if kept>0,status="receiver_retained";end
+        end
+    elseif isfinite(distance(t.outer))
+        status="outside_receiver_step_limit";
+    end
+    rows(end+1,:)={ctx.ids(t.inner),ctx.ids(t.outer),tid,t.direction, ...
+        distance(t.outer),tests,unresolved,kept,capped,status}; %#ok<AGROW>
+end
+coverage=cellTable(rows,{'NeuronOutputID','CytosolicCargoID','TransportReactionID','TransportDirection', ...
+    'ReceiverGraphLowerBound','BalanceTests','SolverUnresolved','ReceiverPlans','SearchCapReached','Status'}, ...
+    {'string','string','string','double','double','double','double','double','logical','string'});
+end
+
+function [paths,sc]=scanMembraneNeuron(entries,counter,motif,ctx,cfg,plans)
+% Reverse distances prune the search toward a usable transport endpoint.
+% Keep the ordinary EC and gene checks. Shared buffered pools are scoped
+% to the neuron. Other repeated substrates must actually balance.
+paths=struct('path',{},'trace',{},'parts',{},'sink',{},'outputID',{},'seed',{},'flux',{});
+sc=struct('states',0,'stateLimit',false,'candidateLimit',false,'entries',numel(entries),'unresolved',0);
+bySignal=cell(numel(ctx.ids),1);
+mask=setdiff(union(motif.parts,counter.parts),ctx.neuronBufferedPools);
+used=ctx.model.nativeID([motif.rx(:);ctx.rx(counter.path(:))]);
+for j=1:numel(plans)
+    p=plans(j);
+    ids=ctx.model.nativeID([p.transport.rx;ctx.rx(p.path(:))]);
+    if isempty(intersect(p.parts,mask))&&~any(ismember(ids,used))
+        bySignal{p.transport.inner}(end+1)=j;
+    end
+end
+if all(cellfun(@isempty,bySignal)),return;end
+domain=endsWith(ctx.ids,"[in]");
+allowed=ctx.known&ctx.hasEC&~full(any(ctx.A(~domain,:)+ctx.B(~domain,:)>1e-8,1))' ...
+    &~ismember(ctx.model.nativeID(ctx.rx),used) ...
+    &~full(any(ctx.A(mask,:)+ctx.B(mask,:)>1e-8,1))';
+dist=transportNeuronDistances(bySignal,allowed,ctx);
+keep=arrayfun(@(e)dist(e.trace(end))<=cfg.neuronMaxDepth-1,entries);
+queue=entries(keep);
+if numel(queue)>cfg.maxTransportNeuronStates
+    queue=queue(1:cfg.maxTransportNeuronStates);sc.stateLimit=true;
+end
+head=1;
+while head<=numel(queue)
+    state=queue(head);head=head+1;sc.states=sc.states+1;
+    node=state.trace(end);depth=numel(state.path);
+    native=ctx.model.nativeID(ctx.rx(state.path));
+    if depth>=cfg.neuronMinDepth&&~isempty(bySignal{node})
+        [flux,seed,solved]=balanceMembraneNeuron(counter.output,node,state.path,ctx);
+        sc.unresolved=sc.unresolved+~solved;
+        if ~isempty(flux)
+            for j=reshape(bySignal{node},1,[])
+                p=plans(j);
+                ids=ctx.model.nativeID([p.transport.rx;ctx.rx(p.path(:))]);
+                if any(ismember(ids,native))||~isempty(setdiff(intersect(p.parts,state.parts),node)) ...
+                        ||~validateMembraneConnection(counter.output,state.path,flux,seed,p,ctx),continue;end
+                if numel(paths)>=cfg.maxNeuronsPerCounter,sc.candidateLimit=true;return;end
+                paths(end+1)=struct('path',state.path,'trace',state.trace,'parts',state.parts, ...
+                    'sink',[],'outputID',j,'seed',seed,'flux',flux); %#ok<AGROW>
+            end
+        end
+    end
+    if depth>=cfg.neuronMaxDepth,continue;end
+    for o=reshape(ctx.from{node},1,[])
+        if ~allowed(o)||ismember(ctx.model.nativeID(ctx.rx(o)),native),continue;end
+        next=setdiff(ctx.oneOut{o},state.trace,'stable');
+        next=next(dist(next)<=cfg.neuronMaxDepth-depth-1);
+        if isempty(next),continue;end
+        shared=setdiff(intersect(ctx.parts{o},state.parts),[node;ctx.neuronBufferedPools(:)]);
+        if ~isempty(shared)
+            prior=ctx.B(shared,state.path)-ctx.A(shared,state.path);
+            change=ctx.B(shared,o)-ctx.A(shared,o);
+            if any(~((change>1e-8&any(prior<-1e-8,2))|(change<-1e-8&any(prior>1e-8,2)))),continue;end
+        end
+        if ~controlsOK(ctx.rx([counter.path(:);state.path(:);o]),ctx),continue;end
+        for v=reshape(next,1,[])
+            if numel(queue)>=cfg.maxTransportNeuronStates,sc.stateLimit=true;break;end
+            queue(end+1)=struct('path',[state.path o],'trace',[state.trace v], ...
+                'parts',union(state.parts,ctx.parts{o}),'auditRow',state.auditRow); %#ok<AGROW>
+        end
+    end
+end
+end
+
+function distance=transportNeuronDistances(bySignal,allowed,ctx)
+queue=find(~cellfun(@isempty,bySignal));
+distance=inf(numel(bySignal),1);distance(queue)=0;head=1;
+while head<=numel(queue)
+    node=queue(head);head=head+1;
+    for o=reshape(ctx.to{node},1,[])
+        if ~allowed(o),continue;end
+        upstream=ctx.oneIn{o};
+        new=upstream(isinf(distance(upstream)));
+        distance(new)=distance(node)+1;
+        queue=[queue;new(:)]; %#ok<AGROW>
+    end
+end
+end
+
+function [flux,seed,solved]=balanceMembraneNeuron(start,target,path,ctx)
+a=ctx.A(:,path);b=ctx.B(:,path);net=b-a;
+internal=find(~ctx.currency&any(a>1e-8,2)&any(b>1e-8,2));
+internal=setdiff(internal,[start;target;ctx.neuronBufferedPools(:)]);
+[flux,solved]=positiveFlux(full([net(internal,:);net(start,:)]),[zeros(numel(internal),1);-1]);
+seed=[];
+if isempty(flux),return;end
+total=net*flux;
+if total(target)<=1e-8,flux=[];return;end
+buffered=ctx.currency;buffered(ctx.neuronBufferedPools)=true;
+feed=buffered|total<-1e-8;feed(start)=false;
+available=feed;available(start)=true;
+% Seed only balanced intermediates required before the path regenerates them.
+for k=1:numel(path)
+    missing=find(a(:,k)>1e-8&~available);
+    if ~all(ismember(missing,internal)),flux=[];return;end
+    seed=union(seed,missing);
+    available(missing)=true;
+    available(b(:,k)>1e-8)=true;
+end
+feed(seed)=true;
+without=substrateClosure(feed,a,b);
+feed(start)=true;
+[with,fired]=substrateClosure(feed,a,b);
+if without(target)||~with(target)||~all(fired),flux=[];end
+end
+
+function valid=validateMembraneConnection(start,path,flux,seed,plan,ctx)
+t=plan.transport;
+a=ctx.reportContext.R(:,t.rx);b=ctx.reportContext.P(:,t.rx);
+if t.direction<0,[a,b]=deal(b,a);end
+net=(ctx.B(:,path)-ctx.A(:,path))*flux;
+insideRate=net(t.inner)/(a(t.inner)-b(t.inner));
+outsideRate=insideRate*(b(t.outer)-a(t.outer));
+A=[ctx.A(:,path) a ctx.A(:,plan.path)];
+B=[ctx.B(:,path) b ctx.B(:,plan.path)];
+total=(B-A)*[flux(:);insideRate;plan.flux(:)*outsideRate];
+valid=abs(total(t.inner))<1e-8&&abs(total(t.outer))<1e-8&&total(plan.target)>1e-8;
+if ~valid,return;end
+feed=ctx.currency|total<-1e-8;
+feed([seed(:);ctx.neuronBufferedPools(:)])=true;feed(start)=false;
+without=substrateClosure(feed,A,B);
+feed(start)=true;
+[with,fired]=substrateClosure(feed,A,B);
+valid=~without(plan.target)&&with(plan.target)&&all(fired);
+end
+
+function T=describeMembranePlans(plans,ctx)
+rows=cell(numel(plans),9);
+for j=1:numel(plans)
+    p=plans(j);t=p.transport;
+    rows(j,:)={j,ctx.ids(t.inner),ctx.ids(t.outer),ctx.model.nativeID(t.rx), ...
+        t.direction,membraneEquation(t,ctx),rxText(p.path,ctx),ctx.ids(p.target), ...
+        equation(max(-p.net,0),max(p.net,0),ctx.model)};
+end
+T=cellTable(rows,{'OutputPlanID','NeuronOutputID','CytosolicCargoID','TransportReactionID', ...
+    'TransportDirection','TransportEquation','ReceiverReactionIDs','GlutathioneID','ReceiverNetEquation'}, ...
+    {'double','string','string','string','double','string','string','string','string'});
+end
+
+function T=linkMembranePlans(neurons,plans,ctx)
+rows=cell(0,6);
+for k=1:numel(neurons)
+    n=neurons(k);
+    if n.outputID==0,continue;end
+    p=plans(n.outputID);
+    rows(end+1,:)={n.outputID,k,n.counter,ctx.ids(p.transport.inner),ctx.ids(p.target), ...
+        numel(p.path)+1}; %#ok<AGROW>
+end
+T=cellTable(rows,{'OutputRouteID','NeuronID','CounterID','m_Nd','GlutathioneID','OutputReactionCount'}, ...
+    {'double','double','double','string','string','double'});
 end
 
 function [routes,coverage]=searchGlutathioneOutputs(gsh,gssg,neurons,ctx,motif,G,cfg)

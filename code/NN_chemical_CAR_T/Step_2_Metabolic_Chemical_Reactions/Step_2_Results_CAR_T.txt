@@ -1,40 +1,49 @@
+REVISED NEURON LABELS AND dUDP REMOVAL
+r_Nd is RNDR4. Its signal m_Nd_1 is dUDP.
+r_Nr is the added NDPK6m reaction, in parallel with NDP8.
+The search counts below are from the original MATLAB run. The added branch has no assigned flux.
+
 BLOCK 0 -> FAST/SLOW BRANCHES -> ANDERSON CANCELLER -> CONSUMING COUNTER -> ONE CONSUMING NEURON -> GLUTATHIONE
 Direction policy: Block 0 can use model-permitted reverse cytosolic enzymes. All other enzymes use +1 relative to model.S. Transport follows model bounds.
 Input policy: one cytosolic DAG pool supplies two distinct connectors and inlet carriers for S and F.
+The membrane output search selects the neuron endpoint, export, and cytosolic GSH receiver together.
+Buffered pools for the neuron search: nadp[in]; nadph[in]
 Compatible antiport/canceller pairs: 2938. Maximum forward adapter steps per feed: 2.
 See 02_Antiport_Connections.csv for partial interface pairs and 02_Antiport_Coverage.csv for search bounds.
-A direct inlet can supply a signal from DAG without a separate enclosed delay arm.
+Direct S inlets are also tested with independent single-copy chemical sinks. A sink alone gives no enclosed enzyme delay arm.
 Forward CoA modules: 800; membrane configurations tested downstream: 8; complete designs: 0.
 Core coverage cap reached: 1; membrane screen or retention cap reached: 0.
 Downstream search was limited to the first 8 ranked pairs.
-Best retained interface: 45. Full per-interface reports are in /home/ccs/torres-gomez/Downloads/bioelectrodynamics/code/NN_chemical_CAR_T/Step_2_Metabolic_Chemical_Reactions/CAR_T_Common_DAG.
+Best retained interface: 45. Full per-interface reports are in /home/ccs/torres-gomez/Downloads/bioelectrodynamics/code/NN_chemical_CAR_T/Step_2_Metabolic_Chemical_Reactions/CAR_T_DAG_Membrane_Output.
 COMMON CYTOSOLIC DAG INPUT -> S/F -> ANDERSON -> COUNTER -> NEURON -> GLUTATHIONE
 The two Block 0 connectors use the same cytosolic DAG pool and distinct inlet carriers.
 Both S and F signal pools are enclosed. Each output antiport exchanges its signal for a separate imported feed or precursor.
-Direct signal inlets can have a DAG connector and no separate enzyme delay arm. They are marked in 04_Matched_Branches.csv.
+Direct S signal inlets can have an independent chemical sink. Sink IDs and products are recorded in 04_Matched_Branches.csv.
 S and F are forward only and AMP-free. Block 0S may use AMP. Block 0F excludes AMP.
 The two Block 0 connectors may use model-permitted reverse cytosolic enzyme reactions.
+In the revised candidates, NDPK6m drains the neuron signal dUDP. The separate output connector uses glycine export to support cytosolic GSH synthesis.
+Membrane-output search | up to 6 neuron reactions and 3 cytosolic receiver reactions.
 Enzyme delay arms use 3 S reactions and 3 F reactions, including their respective sinks.
 Connector bounds | DAG to S 6 reactions | DAG to F 8 reactions before transport.
 
 ============================================================
 SEARCH COUNTS
 ============================================================
-DAG links to S 1 (direct signal inlets 1) | DAG links to F 92 (direct signal inlets 48).
-Isolated common-DAG pairs 67 | pairs with two delay arms 0 | counter/neuron matches 774.
-DAG-to-glutathione connections 0 | complete structural designs with two delay arms 0 | output join cap reached 0.
-The two 08 coverage CSVs record membrane availability, graph distance, balance tests and search caps.
+DAG links to S 2 (direct signal inlets 2) | DAG links to F 92 (direct signal inlets 48).
+Isolated common-DAG pairs 134 | pairs with a chemical S sink 67 | pairs with two delay arms 0 | counter/neuron matches 126.
+DAG-to-glutathione connections 126 | complete structural designs with two delay arms 0 | output join cap reached 0.
+See 06_Membrane_Neuron_Search_Coverage.csv and 09_Membrane_Output_Coverage.csv for search bounds.
 
 ============================================================
 FORWARD COUNTERS AND NEURON SEARCH
 ============================================================
-Counter candidates: 3. Neurons with an independent drain: 0. Neurons whose entry drains C: 12.
+Counter candidates: 3. Neurons with an independent drain: 0. Neurons whose entry drains C: 1.
   Counter 1 | C=itaccoa[in] | formation ITCOALm | IndependentDrain: CITMCOAHm | neurons: 0.
   Counter 2 | C=sphings[in] | formation HMR_0758 | IndependentDrain: HMR_0912 | neurons: 0.
-  Counter 3 | C=sphings[in] | formation HMR_0758 | NeuronEntryDrain: HMR_0912 | neurons: 12.
+  Counter 3 | C=sphings[in] | formation HMR_0758 | NeuronEntryDrain: HMR_0912 | neurons: 1.
 
 ============================================================
-CANDIDATE 1 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 1 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -47,6 +56,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -56,9 +66,16 @@ SIGNAL METABOLITE MAP
   m_B0F_02 : dcdp[cyt] | Deoxycytidine-5'-Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -157,7 +174,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -304,8 +333,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -316,36 +345,109 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
+
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
+
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
 
 
 ============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
-
-============================================================
-CANDIDATE 2 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 2 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -358,6 +460,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -367,9 +470,16 @@ SIGNAL METABOLITE MAP
   m_B0F_02 : udp[cyt] | Uridine Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -468,7 +578,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -615,8 +737,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -627,36 +749,109 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
+
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
+
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
 
 
 ============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
-
-============================================================
-CANDIDATE 3 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 3 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -669,6 +864,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -678,9 +874,16 @@ SIGNAL METABOLITE MAP
   m_B0F_02 : dcdp[cyt] | Deoxycytidine-5'-Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -779,7 +982,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -926,8 +1141,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -938,36 +1153,109 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
+
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
+
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
 
 
 ============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
-
-============================================================
-CANDIDATE 4 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 4 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -980,6 +1268,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -989,9 +1278,16 @@ SIGNAL METABOLITE MAP
   m_B0F_02 : udp[cyt] | Uridine Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -1090,7 +1386,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -1237,8 +1545,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -1249,36 +1557,109 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
+
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
+
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
 
 
 ============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
-
-============================================================
-CANDIDATE 5 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 5 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -1291,6 +1672,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -1300,9 +1682,16 @@ SIGNAL METABOLITE MAP
   m_B0F_02 : dcdp[cyt] | Deoxycytidine-5'-Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -1401,7 +1790,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -1548,8 +1949,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -1560,36 +1961,109 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
+
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
+
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
 
 
 ============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
-
-============================================================
-CANDIDATE 6 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 6 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -1602,6 +2076,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -1611,9 +2086,16 @@ SIGNAL METABOLITE MAP
   m_B0F_02 : udp[cyt] | Uridine Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -1712,7 +2194,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -1859,8 +2353,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -1871,36 +2365,109 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
+
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
+
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
 
 
 ============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
-
-============================================================
-CANDIDATE 7 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 7 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -1913,6 +2480,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -1922,9 +2490,16 @@ SIGNAL METABOLITE MAP
   m_B0F_02 : dcdp[cyt] | Deoxycytidine-5'-Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -2023,7 +2598,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -2170,8 +2757,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -2182,36 +2769,109 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
+
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
+
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
 
 
 ============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
-
-============================================================
-CANDIDATE 8 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 8 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -2224,6 +2884,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -2233,9 +2894,16 @@ SIGNAL METABOLITE MAP
   m_B0F_02 : udp[cyt] | Uridine Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -2334,7 +3002,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -2481,8 +3161,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -2493,36 +3173,109 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
+
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
+
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
 
 
 ============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
-
-============================================================
-CANDIDATE 9 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 9 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -2535,6 +3288,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -2545,9 +3299,16 @@ SIGNAL METABOLITE MAP
   m_B0F_03 : dcdp[cyt] | Deoxycytidine-5'-Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -2658,7 +3419,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -2805,8 +3578,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -2817,36 +3590,109 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
+
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
+
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
 
 
 ============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
-
-============================================================
-CANDIDATE 10 | COMMON-DAG INPUTS CONNECTED
+CANDIDATE 10 | DAG-TO-GLUTATHIONE STRUCTURAL CONNECTION
 ============================================================
 SIGNAL METABOLITE MAP
   I        : coa[in] | Coenzyme A
@@ -2859,6 +3705,7 @@ SIGNAL METABOLITE MAP
   m_F_cargo: pro_L[in] | L-Proline
   m_in_S_cyt: btcoa[cyt] | Butanoyl Coenzyme A
   m_in_S   : btcoa[in] | Butanoyl Coenzyme A
+  m_Sr     : b2coa[in] | Crotonoyl Coenzyme A
   m_in_F_cyt: datp[cyt] | Deoxyadenosine Triphosphate
   m_in_F   : datp[in] | Deoxyadenosine Triphosphate
   m_Ff     : f6p[in] | D-Fructose 6-Phosphate
@@ -2869,9 +3716,16 @@ SIGNAL METABOLITE MAP
   m_B0F_03 : dcdp[cyt] | Deoxycytidine-5'-Diphosphate
   m_Nin_1  : sphings[in] | Sphingosine
   m_Nf_1   : udp[in] | Uridine Diphosphate
-  m_Nd_1   : utp[in] | Uridine-5'-TrIphosphate
+  m_Nd_1   : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Nmid_1_02: dump[in] | Deoxyuridine-5'-Monophosphate
+  m_Nmid_1_03: dhf[in] | 7,8-Dihydrofolate
+  m_Nmid_1_04: thf[in] | 5,6,7,8-Tetrahydrofolate
+  m_Nr_1   : dutp[in] | Deoxyuridine-5'-Triphosphate
+  m_Gly_in : gly[in] | Glycine
   m_c      : sphings[in] | Sphingosine
-  m_out    : utp[in] | Uridine-5'-TrIphosphate
+  m_out    : dudp[in] | Deoxyuridine-5'-Diphosphate
+  m_Gly_cyt: gly[cyt] | Glycine
+  m_GSH    : gthrd[cyt] | Reduced Glutathione
 
 ============================================================
 BLOCK 0S: DAG TO m_in_S
@@ -2982,7 +3836,19 @@ r_T_in_F
 ============================================================
 FAST AND SLOW BRANCHES
 ============================================================
-  S is supplied directly to m_Sd by the inlet. No enclosed S delay arm is assigned.
+  The S inlet supplies m_Sd directly.
+  An independent chemical sink consumes m_Sd in parallel with the S antiport.
+r_Sr
+  ID: r1446
+  Name: Acyl-CoA Oxidase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.3.3.6
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r1446
+  Equation: Butanoyl Coenzyme A (m_Sd / m_in_S) [btcoa[in]] + Ubiquinone-10 [q10[in]] -> Crotonoyl Coenzyme A (m_Sr) [b2coa[in]] + Ubiquinol-10 [q10h2[in]]
+  GPR: ( (8310) | (51) )
+  Resolved genes: 8310;51
+
   Enclosed F arm | 3 reactions including its sink.
 r_Ff
   ID: r0358
@@ -3129,8 +3995,8 @@ r_c
   GPR: ( (79603) | (91012) | (29956) | (204219) | (253782) | (10715) )
   Resolved genes: 79603;91012;29956;204219;253782;10715
 
-  r_Nf_1 also drains C. Combine that consumption in one rate term.
-r_Nf_1
+  r_Nf also drains C. Combine that consumption in one rate term.
+r_Nf
   ID: HMR_0912
   Name: UDP-Alpha-D-Galactose:Sphingosine 1-Beta-Galactosyltransferase
   Direction: +1 relative to model.S
@@ -3141,31 +4007,104 @@ r_Nf_1
   GPR: 
   Resolved genes: 
 
-r_Nd_1
-  ID: NDPK2
-  Name: Nucleoside-Diphosphate Kinase (ATP:UDP)
+r_Nd
+  ID: RNDR4
+  Name: Ribonucleoside-Diphosphate Reductase (UDP)
+  Direction: +1 relative to model.S
+  Resolved EC: 1.7.14.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction RNDR4
+  Equation: Reduced Thioredoxin [trdrd[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] + Oxidized Thioredoxin [trdox[in]]
+  GPR: (( (6240) & (6241) ) | (50484) )
+  Resolved genes: 6240;6241;50484
+
+r_Nr
+  ID: NDPK6m
+  Name: Nucleoside-Diphosphate Kinase (ATP:dUDP), Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.7.4.6
+  EC annotation source: Puniya model EC annotation
+  EC annotation reference: model reaction NDPK6m
+  Equation: Adenosine Triphosphate [atp[in]] + Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] -> Adenosine Diphosphate [adp[in]] + Deoxyuridine-5'-Triphosphate (m_Nr_1) [dutp[in]]
+  GPR:
+  Resolved genes:
+
+  NDPK6m and NDP8 consume the same dUDP pool in parallel.
+  If active here, DUTPDPm can convert the dUTP product into dUMP and feed the GSH connector.
+
+============================================================
+OUTPUT BLOCK: m_Nd_1 (dUDP) TO REDUCED GLUTATHIONE
+============================================================
+  dUDP enters the GSH connector through NDP8.
+  Initial recycled metabolite pool for the connector: mlthf[in]
+r_GSH_1
+  ID: NDP8
+  Name: Nucleoside-Diphosphatase (dUDP)
   Direction: +1 relative to model.S
   Resolved EC: 3.6.1.6
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction NDPK2
-  Equation: Adenosine Triphosphate [atp[in]] + Uridine Diphosphate (m_Nf_1) [udp[in]] -> Adenosine Diphosphate [adp[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]]
-  GPR: ( (4832) | ( (4831) & (4830) ) | (10201) | (29922) )
-  Resolved genes: 4832;4831;4830;10201;29922
+  EC annotation reference: model reaction NDP8
+  Equation: Deoxyuridine-5'-Diphosphate (m_Nd_1 / m_out) [dudp[in]] + Water [h2o[in]] -> Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + Proton [h[in]] + Orthophosphate [pi[in]]
+  GPR: (1841)
+  Resolved genes: 1841
 
-r_Nr_1
-  ID: GALU
-  Name: UTP-Glucose-1-Phosphate Uridylyltransferase
+r_GSH_2
+  ID: TMDS
+  Name: Thymidylate Synthase
   Direction: +1 relative to model.S
-  Resolved EC: 2.7.7.9
+  Resolved EC: 2.1.1.45
   EC annotation source: Puniya SBML and COBRA annotation
-  EC annotation reference: model reaction GALU
-  Equation: D-Glucose 1-Phosphate [g1p[in]] + Proton [h[in]] + Uridine-5'-TrIphosphate (m_Nd_1 / m_out) [utp[in]] -> Diphosphate [ppi[in]] + Uridine-5'-Diphosphate-Glucose [udpg[in]]
-  GPR: (7360)
-  Resolved genes: 7360
+  EC annotation reference: model reaction TMDS
+  Equation: Deoxyuridine-5'-Monophosphate (m_Nmid_1_02) [dump[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]] -> 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Deoxythymidine-5'-Phosphate [dtmp[in]]
+  GPR: (7298)
+  Resolved genes: 7298
 
+r_GSH_3
+  ID: r0226
+  Name: 5, 6, 7, 8-Tetrahydrofolate:NADP+ Oxidoreductase
+  Direction: +1 relative to model.S
+  Resolved EC: 1.5.1.3
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction r0226
+  Equation: 7,8-Dihydrofolate (m_Nmid_1_03) [dhf[in]] + Proton [h[in]] + Nicotinamide Adenine Dinucleotide Phosphate - Reduced [nadph[in]] -> Nicotinamide Adenine Dinucleotide Phosphate [nadp[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]]
+  GPR: (1719)
+  Resolved genes: 1719
 
-============================================================
-OUTPUT BLOCK: m_Nd_1 TO REDUCED GLUTATHIONE
-============================================================
-  No isolated glutathione connector is assigned to this candidate.
+r_GSH_4
+  ID: GHMT2rm
+  Name: Glycine Hydroxymethyltransferase, Reversible, Mitochondrial
+  Direction: +1 relative to model.S
+  Resolved EC: 2.1.2.1
+  EC annotation source: Puniya SBML and COBRA annotation
+  EC annotation reference: model reaction GHMT2rm
+  Equation: L-Serine [ser_L[in]] + 5,6,7,8-Tetrahydrofolate (m_Nmid_1_04) [thf[in]] -> Glycine (m_Gly_in) [gly[in]] + Water [h2o[in]] + 5,10-Methylenetetrahydrofolate [mlthf[in]]
+  GPR: ( (6472) | (6470) )
+  Resolved genes: 6472;6470
+
+  The membrane carrier exports the glycine produced by the connector.
+r_GSH_5
+  ID: GLYtm
+  Name: Transport of Glycine, Passive, Mitochondrial
+  Direction: -1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: Puniya membrane stoichiometry
+  EC annotation reference: model reaction GLYtm
+  Equation: Glycine (m_Gly_in) [gly[in]] -> Glycine (m_Gly_cyt) [gly[cyt]]
+  GPR: 
+  Resolved genes: 
+
+  Connector trace: gly[cyt] -> gthrd[cyt]
+  Module net equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  r_GSH_6 module flux multiplier: 1
+r_GSH_6
+  ID: GTHS
+  Name: Glutathione Synthetase
+  Direction: +1 relative to model.S
+  Resolved EC: UNRESOLVED (no annotation inferred)
+  EC annotation source: 
+  EC annotation reference: 
+  Equation: Adenosine Triphosphate [atp[cyt]] + Gamma-L-Glutamyl-L-Cysteine [glucys[cyt]] + Glycine (m_Gly_cyt) [gly[cyt]] -> Adenosine Diphosphate [adp[cyt]] + Reduced Glutathione (m_GSH) [gthrd[cyt]] + Proton [h[cyt]] + Orthophosphate [pi[cyt]]
+  GPR: (2937)
+  Resolved genes: 2937
+
 
