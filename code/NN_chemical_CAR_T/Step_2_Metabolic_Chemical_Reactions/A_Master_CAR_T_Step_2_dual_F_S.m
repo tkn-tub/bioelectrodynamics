@@ -1,4 +1,4 @@
-function results = Run_CAR_T_DAG_Membrane_Output()
+function results = A_Master_CAR_T_Step_2_dual_F_S()
 % Search for an inner-compartment Anderson circuit. Only Block 0 can use
 % reverse cytosolic enzyme reactions with a negative Puniya lower bound.
 % Other enzyme roles use +1 relative to the model's stoichiometry.
@@ -24,9 +24,9 @@ function results = Run_CAR_T_DAG_Membrane_Output()
 %    forward enzyme drains one copy of it. Test all audited sink candidates
 %    and keep the inlet by itself as a fallback. These options have no
 %    separate enzyme delay arm. Block 0S may involve AMP; Block 0F is AMP-free.
-% 4. Reserve forward neuron entries and test
-%    independent counter drains. If none supports a neuron for a given
-%    counter formation/output, let the neuron's first reaction drain C.
+% 4. Reserve HMR_0912 as r_Nf (sphingosine to UDP). Require a distinct
+%    forward r_cr that consumes the same sphingosine pool. The curated
+%    human SPHK1 reaction is available only for r_cr.
 % 5. Search for a neuron ending at dUDP with an independent removal reaction.
 %    Follow a separate connector from dUDP to an enclosed export cargo and
 %    then to cytosolic GSH synthesis. The export can carry another signal.
@@ -43,6 +43,8 @@ cfg=struct('maxParticipants',16,'maxCoreDepth',6,'maxCoreStates',30000, ...
     'maxBranchRailsPerDepth',6000,'maxBranchPairTests',200000,'maxBranchPairs',600, ...
     'maxDesignTests',120000,'maxDesigns',1000, ...
     'maxCounterLeakTests',20000,'maxCounters',70, ...
+    'counterOutputPoolID',"sphings[in]",'neuronEntryReactionID',"HMR_0912", ...
+    'neuronEntryProductPoolID',"udp[in]",'includeCuratedSPHK1Drain',true, ...
     'neuronOutputPoolID',"dudp[in]", ...
     'neuronMinDepth',2,'neuronMaxDepth',6,'maxNeuronPathStates',1000, ...
     'maxNeuronsPerCounter',12,'maxSteps',6,'maxFastConnectorSteps',8, ...
@@ -190,6 +192,7 @@ function [modules,T,audit]=findForwardModules(I,ctx,mem,cfg)
 a=full(ctx.A(I,:));b=full(ctx.B(I,:));
 inside=endsWith(ctx.ids,"[in]");
 enzyme=ctx.known(:)'&~cellfun(@isempty,ctx.parts(:))';
+enzyme(ctx.counterDrainOnly)=false;
 for q=reshape(find(enzyme),1,[])
     enzyme(q)=all(inside(ctx.parts{q}));
 end
@@ -277,7 +280,7 @@ end
 rows=cell(numel(modules),9);
 for k=1:numel(modules)
     m=modules(k);p=m.path;
-    rows(k,:)={k,ctx.ids(I),rxText(p,ctx),numel(p),joinText(compose('%.9g',m.flux),';'), ...
+    rows(k,:)={k,ctx.ids(I),rxText(p,ctx),numel(p),fluxText(m.flux,';'), ...
         joinText(ctx.ids(m.feed),';'),rxText(m.linear,ctx),rxText(m.pairLoss,ctx), ...
         equation(max(-m.net,0),max(m.net,0),ctx.model)};
 end
@@ -391,10 +394,10 @@ for k=1:numel(modules)
                     rows(end+1,:)={numel(spec),k,ctx.ids(S),ctx.ids(st.inner),ctx.ids(s.route.target), ...
                         ctx.model.nativeID(st.rx),st.direction,membraneEquation(st,ctx), ...
                         numel(s.route.path),rxText(s.route.path,ctx),eqText(s.route.path,ctx), ...
-                        joinText(compose('%.9g',s.route.flux),';'), ...
+                        fluxText(s.route.flux,';'), ...
                         ctx.ids(F),ctx.ids(ft.inner),ctx.ids(f.route.target),ctx.model.nativeID(ft.rx), ...
                         ft.direction,membraneEquation(ft,ctx),numel(f.route.path),rxText(f.route.path,ctx), ...
-                        eqText(f.route.path,ctx),joinText(compose('%.9g',f.route.flux),';'), ...
+                        eqText(f.route.path,ctx),fluxText(f.route.flux,';'), ...
                         sTerminal,fTerminal,describeInlets(sSupply,mem,ctx), ...
                         describeInlets(fSupply,mem,ctx),st.direction==1&&ft.direction==1}; %#ok<AGROW>
                 end
@@ -703,6 +706,7 @@ report(fid,'BLOCK 0 -> FAST/SLOW BRANCHES -> ANDERSON CANCELLER -> CONSUMING COU
 report(fid,'Direction policy: Block 0 can use model-permitted reverse cytosolic enzymes. All other enzymes use +1 relative to model.S. Transport follows model bounds.');
 report(fid,'Input policy: one cytosolic DAG pool supplies two distinct connectors and inlet carriers for S and F.');
 report(fid,sprintf('The membrane search requires %s as the neuron output, a separate removal reaction, and a cytosolic GSH connector.',cfg.neuronOutputPoolID));
+report(fid,sprintf('The counter search requires a distinct r_cr and keeps %s as r_Nf.',cfg.neuronEntryReactionID));
 report(fid,['Buffered pools for the neuron search: ' char(joinText(ctx.ids(ctx.neuronBufferedPools),'; '))]);
 report(fid,sprintf('Compatible antiport/canceller pairs: %d. Maximum forward adapter steps per feed: %d.', ...
     height(interfaces),cfg.maxGateAdapterSteps));
@@ -746,6 +750,7 @@ elseif ~isempty(modules)
         tr=poolIndex(ctx.ids,split(string(N.MetabolitePath(1))," -> "));
         [ix,sl,nr]=labelConversions(tr(:)',"m_Nin_1","m_N","r_N");
         r.signalIndices=[I ix tr(1) tr(end)];r.signalLabels=["I" sl "m_c" "m_out"];
+        r=addCounterRemovalProducts(r,counter,ctx);
         r=addNeuronRemovalProducts(r,nn,ctx);
         step2Section(fid,'COUNTER AND ONE CONSUMING NEURON');
         report(fid,'SIGNAL METABOLITE MAP');
@@ -843,11 +848,14 @@ ctx=struct('ids',ids,'names',names,'model',projected,'rx',rx,'direction',directi
     'oneIn',{oneIn},'oneOut',{oneOut},'from',{from},'to',{to});
 assert(all(ctx.direction==1),'Anderson:Direction','An enzyme orientation is not forward.');
 ctx.reportContext=struct('model',projected,'R',A,'P',B,'codes',{codes});
+ctx.counterDrainOnly=[];
+if cfg.includeCuratedSPHK1Drain,ctx=addCuratedCounterDrain(ctx);end
 % Use gross sides so that even a reaction with zero net AMP turnover
 % is excluded from the branch stages. Block 0 has its own graph.
 ctx.neuronBufferedPools=find(ismember(ids,cfg.neuronBufferedPoolIDs));
 ctx.branchAMP=poolIndex(ids,["amp[cyt]","amp[in]"]);
-ctx.branchAllows=~full(any(U(ctx.branchAMP,:)+V(ctx.branchAMP,:)>1e-8,1))';
+ctx.branchAllows=~full(any(ctx.A(ctx.branchAMP,:)+ctx.B(ctx.branchAMP,:)>1e-8,1))';
+ctx.branchAllows(ctx.counterDrainOnly)=false;
 % Keep every forward orientation at the same index for report and join
 % lookups. Only Block 0 gets the extra reverse columns and uses their graph.
 outside=(ni+(1:no))';
@@ -856,10 +864,57 @@ reverseParts=cell(numel(reverse),1);
 for j=1:numel(reverse)
     reverseParts{j}=find(A(:,reverse(j))+B(:,reverse(j))>1e-8&~currency);
 end
-inputCtx=struct('ids',ids,'names',names,'model',projected,'rx',[rx;reverse], ...
-    'direction',[direction;-ones(numel(reverse),1)],'A',[U B(:,reverse)],'B',[V A(:,reverse)], ...
-    'known',[present(rx);present(reverse)],'currency',currency,'parts',{[parts;reverseParts]}, ...
-    'reportContext',ctx.reportContext);
+inputCtx=struct('ids',ids,'names',ctx.names,'model',ctx.model,'rx',[ctx.rx;reverse], ...
+    'direction',[ctx.direction;-ones(numel(reverse),1)],'A',[ctx.A B(:,reverse)],'B',[ctx.B A(:,reverse)], ...
+    'known',[ctx.known;present(reverse)],'currency',currency,'parts',{[ctx.parts;reverseParts]}, ...
+    'counterDrainOnly',ctx.counterDrainOnly,'reportContext',ctx.reportContext);
+end
+
+function ctx=addCuratedCounterDrain(ctx)
+% Human SPHK1, UniProt Q9NYA1 and Rhea:35847 (EC 2.7.1.91).
+% This forward reaction is curated separately from the Puniya model.
+compounds=["sphings[in]","atp[in]","sphs1p[in]","adp[in]","h[in]"];
+[present,ix]=ismember(compounds,ctx.ids);
+if ~all(present)
+    warning('Anderson:CounterDrain','SPHK1 r_cr unavailable. Missing pools: %s.', ...
+        joinText(compounds(~present),', '));
+    return;
+end
+id="SPHK1_COUNTER_CURATED";
+gene="8877";
+ec="2.7.1.91";
+j=numel(ctx.model.nativeID)+1;
+model=ctx.model;
+model.rxns{j,1}=char(id);
+model.nativeID(j,1)=id;
+model.rxnNames{j,1}='Human sphingosine kinase 1';
+model.grRules{j,1}=char(gene);
+model.rules{j,1}='';
+model.genes=cellstr(string(model.genes(:)));
+if ~any(string(model.genes)==gene),model.genes{end+1,1}=char(gene);end
+ctx.model=model;
+ctx.names(j,1)=id;
+ctx.reportContext.model=model;
+ctx.reportContext.R(ix(1:2),j)=1;
+ctx.reportContext.P(ix(3:5),j)=1;
+ctx.reportContext.codes{j,1}=ec;
+ctx.ec{j,1}=ec;
+ctx.genes{j,1}=gene;
+
+% Keep this orientation out of the general conversion adjacency lists.
+% Only the counter-drain search considers it as an extra consumer.
+o=numel(ctx.rx)+1;
+ctx.rx(o,1)=j;
+ctx.direction(o,1)=1;
+ctx.A(:,o)=ctx.reportContext.R(:,j);
+ctx.B(:,o)=ctx.reportContext.P(:,j);
+ctx.known(o,1)=true;
+ctx.hasEC(o,1)=true;
+ctx.scale(o,1)=1;
+ctx.parts{o,1}=find(ctx.A(:,o)+ctx.B(:,o)>1e-8&~ctx.currency);
+ctx.oneIn{o,1}=ix(1);
+ctx.oneOut{o,1}=ix(3);
+ctx.counterDrainOnly=o;
 end
 
 
@@ -1075,6 +1130,7 @@ if ~isempty(n)
     [ix,nl,nr]=labelConversions(tr(:)',"m_Nin_1","m_N","r_N");
     r.signalIndices=[r.signalIndices ix tr(1) tr(end)];
     r.signalLabels=[r.signalLabels nl "m_c" "m_out"];
+    r=addCounterRemovalProducts(r,c,ctx);
     r=addNeuronRemovalProducts(r,n,ctx);
 end
 if ~isempty(output)
@@ -1153,6 +1209,16 @@ else
 end
 end
 
+function r=addCounterRemovalProducts(r,c,ctx)
+products=sinkSignalProducts(c.path(2),ctx);
+labels="m_cr";
+if numel(products)>1,labels=numberedLabels("m_cr_",numel(products));end
+if ~isempty(products)
+    r.signalIndices=[r.signalIndices products(:)'];
+    r.signalLabels=[r.signalLabels labels];
+end
+end
+
 function r=addNeuronRemovalProducts(r,n,ctx)
 products=sinkSignalProducts(n.path(end),ctx);
 r.signalIndices=[r.signalIndices products(:)'];
@@ -1170,7 +1236,7 @@ end
 roles=outputReactionRoles(numel(output.rx));
 for j=1:numel(roles)
     report(fid,sprintf('  %s flux multiplier per neuron-output molecule entering the connector: %.9g', ...
-        roles(j),output.flux(j)));
+        roles(j),full(output.flux(j))));
     step2PrintReaction(fid,roles(j),output.rx(j),output.directions(j),r);
 end
 end
@@ -1178,32 +1244,24 @@ end
 
 function printCounterSummary(fid,C,N)
 step2Section(fid,'FORWARD COUNTERS AND NEURON SEARCH');
-report(fid,sprintf('Counter candidates: %d. Neurons with an independent drain: %d. Neurons whose entry drains C: %d.', ...
-    height(C),sum(N.DrainMode=="IndependentDrain"),sum(N.DrainMode=="NeuronEntryDrain")));
+report(fid,sprintf('Counter candidates with a distinct r_cr: %d. Compatible neurons: %d.',height(C),height(N)));
 for k=1:height(C)
-    drain=string(C.LeakReactionID(k));
-    if C.DrainMode(k)=="NeuronEntryDrain"
-        drain=joinText(unique(N.CounterDrainReactionID(N.CounterID==C.CounterID(k)),'stable'),'; ');
-    end
-    report(fid,sprintf('  Counter %d | C=%s | formation %s | %s: %s | neurons: %d.', ...
-        C.CounterID(k),C.C_ID(k),C.FormationReactionID(k),C.DrainMode(k),drain, ...
+    report(fid,sprintf('  Counter %d | m_c=%s | r_c: %s | r_cr: %s | neurons: %d.', ...
+        C.CounterID(k),C.C_ID(k),C.FormationReactionID(k),C.LeakReactionID(k), ...
         nnz(N.CounterID==C.CounterID(k))));
 end
 end
 
 function printCounterNeuronPath(fid,c,n,cid,N,neuronLabels,ctx,r)
 report(fid,sprintf('  Forward counter %d and neuron %d. Counter drain mode: %s.',cid,N.NeuronID,N.DrainMode));
-labels=["r_c","r_cr"];
-printReportPath(fid,c.path,labels(1:numel(c.path)),ctx,r);
-if c.mode=="NeuronEntryDrain"
-    report(fid,sprintf('  %s also drains C. Combine that consumption in one rate term.',neuronLabels(1)));
-end
+printReportPath(fid,c.path,["r_c","r_cr"],ctx,r);
+report(fid,sprintf('  r_cr and %s consume m_c in parallel as separate reactions.',neuronLabels(1)));
 if n.outputID>0
     report(fid,'  r_Nr consumes m_Nd_1 in parallel with r_GSH_1. Their rates determine the split.');
     if ~isempty(n.seed)
         report(fid,['  Initial recycled metabolite pools: ' char(joinText(ctx.ids(n.seed),'; '))]);
     end
-    report(fid,['  Neuron conversion flux multipliers per counter molecule: ' char(joinText(compose('%.9g',n.flux),'; '))]);
+    report(fid,['  Neuron conversion flux multipliers per m_c molecule entering the neuron: ' char(fluxText(n.flux,'; '))]);
 end
 printReportPath(fid,n.path,neuronLabels,ctx,r);
 end
@@ -1214,7 +1272,7 @@ function [rails,scan,audit,depthTable,sinks]=findBranchRails(target,motif,ctx,cf
 rails=struct('id',{},'input',{},'trace',{},'signal',{},'path',{},'parts',{},'directInlet',{});
 scan=searchCount(role+"_branch_rail");
 delta=ctx.B(target,:)-ctx.A(target,:);
-terminal=find(abs(delta)>1e-8);
+terminal=setdiff(find(abs(delta)>1e-8),ctx.counterDrainOnly);
 auditRows=cell(0,9);passes=[];sinks=[];
 for o=reshape(terminal,1,[])
     overlap=setdiff(intersect(ctx.parts{o},motif.parts),target);
@@ -1374,9 +1432,11 @@ membraneMode=nargin==4;
 counters=struct('output',{},'path',{},'parts',{},'mode',{});
 neurons=struct('counter',{},'path',{},'parts',{},'outputID',{},'outputRx',{},'seed',{},'flux',{}, ...
     'buffered',{},'connector',{});
-counterRows=cell(0,13);neuronRows=cell(0,20);
+counterRows=cell(0,16);neuronRows=cell(0,20);
 formationRows=cell(0,8);coverageRows=cell(0,13);entryRows=cell(0,10);
 scan=searchCount("counter");leakTests=0;independentKept=0;
+counterPort=poolIndex(ctx.ids,cfg.counterOutputPoolID);
+entryProduct=poolIndex(ctx.ids,cfg.neuronEntryProductPoolID);
 orientations=find(ctx.A(motif.I,:)-ctx.B(motif.I,:)>1e-8);
 for o=reshape(orientations,1,[])
     scan.Tests=scan.Tests+1;
@@ -1392,53 +1452,58 @@ for o=reshape(orientations,1,[])
         if isempty(products),status="no_distinct_counter_product";end
     end
     oldIndependent=independentKept;
-    oldCount=numel(counters);
-    for c=reshape(products,1,[])
-        formation=struct('output',c,'path',o,'parts',ctx.parts{o},'mode',"NeuronEntryDrain");
+    if status=="eligible_single_I_formation"&&~ismember(counterPort,products)
+        status="does_not_produce_configured_m_c";
+    end
+    if status=="eligible_single_I_formation"
+        c=counterPort;
+        formation=struct('output',c,'path',o,'parts',ctx.parts{o},'mode',"IndependentDrain");
         entryMotif=motif;
         if membraneMode,entryMotif.parts=setdiff(entryMotif.parts,ctx.neuronBufferedPools);end
-        [entries,baseAudit]=neuronEntries(formation,entryMotif,ctx);
-        foundIndependent=false;
-        leaks=ctx.from{c};
-        for leak=reshape(leaks(ctx.known(leaks)),1,[])
-            if leakTests>=cfg.maxCounterLeakTests||independentKept>=cfg.maxCounters
-                scan.LimitReached=true;break;
-            end
-            leakTests=leakTests+1;
-            if ~isolated(leak,motif.rx,motif.parts,[],ctx) ...
-                    ||~isolated(leak,ctx.rx(o),formation.parts,c,ctx) ...
-                    ||~controlsOK(ctx.rx([o leak]),ctx),continue;end
-            candidate=struct('output',c,'path',[o leak], ...
-                'parts',union(formation.parts,ctx.parts{leak}),'mode',"IndependentDrain");
-            [starts,entryCheck]=entriesWithDrain(entries,baseAudit,candidate,ctx);
-            [paths,sc]=scanPaths(starts,candidate);
-            recordCandidate(candidate,paths,sc,entryCheck,true);
-            foundIndependent=foundIndependent||~isempty(paths);
-            independentKept=independentKept+1;
-        end
-        if ~foundIndependent
-            % The first conversion consumes C and is stored only in the
-            % neuron path. The counter path stores only its formation.
+        [entries,baseAudit]=neuronEntries(formation,entryMotif,ctx,cfg.neuronEntryReactionID,entryProduct);
+        if isempty(entries)
+            status="configured_r_Nf_unavailable";
             [paths,sc]=scanPaths(entries,formation);
-            recordCandidate(formation,paths,sc,baseAudit,~isempty(paths));
+            recordCandidate(formation,paths,sc,baseAudit,false);
+        else
+            leaks=ctx.from{c};
+            curated=ctx.counterDrainOnly;
+            if ~isempty(curated)&&ismember(c,ctx.oneIn{curated}),leaks=[leaks curated];end
+            leakIDs=ctx.model.nativeID(ctx.rx(leaks));
+            leaks=leaks(ctx.known(leaks)&leakIDs~=cfg.neuronEntryReactionID);
+            for leak=reshape(leaks,1,[])
+                if leakTests>=cfg.maxCounterLeakTests||independentKept>=cfg.maxCounters
+                    scan.LimitReached=true;break;
+                end
+                leakTests=leakTests+1;
+                if ~isolated(leak,motif.rx,motif.parts,[],ctx) ...
+                        ||~isolated(leak,ctx.rx(o),formation.parts,c,ctx) ...
+                        ||~controlsOK(ctx.rx([o leak]),ctx),continue;end
+                candidate=struct('output',c,'path',[o leak], ...
+                    'parts',union(formation.parts,ctx.parts{leak}),'mode',"IndependentDrain");
+                [starts,entryCheck]=entriesWithDrain(entries,baseAudit,candidate,ctx);
+                [paths,sc]=scanPaths(starts,candidate);
+                recordCandidate(candidate,paths,sc,entryCheck,~isempty(starts));
+                independentKept=independentKept+~isempty(starts);
+            end
+            if independentKept==oldIndependent&&~scan.LimitReached
+                status="no_separate_r_cr_compatible_with_r_Nf";
+            end
         end
-        if scan.LimitReached,break;end
-    end
-    if status=="eligible_single_I_formation"&&independentKept==oldIndependent&&~scan.LimitReached
-        status="no_independent_counter_leak";
     end
     formationRows(end+1,:)={rxText(o,ctx),ctx.direction(o),eqText(o,ctx), ...
         joinText(ctx.ids(shared),';'),joinText(ctx.ids(products),';'),independentKept-oldIndependent, ...
-        status,numel(counters)-oldCount-(independentKept-oldIndependent)}; %#ok<AGROW>
+        status,0}; %#ok<AGROW>
     if scan.LimitReached,break;end
 end
 scan.Kept=numel(counters);
 scan.Tests=scan.Tests+leakTests;
 C=cellTable(counterRows,{'CounterID','I_ID','C_ID','FormationReactionID','FormationDirection', ...
     'FormationEquation','FormationPrimitiveScale','C_GainPerPrimitiveEvent', ...
-    'LeakReactionID','LeakDirection','LeakEquation','HasIndependentLeak','DrainMode'}, ...
+    'LeakReactionID','LeakDirection','LeakEquation','HasIndependentLeak','DrainMode', ...
+    'LeakRole','LeakProductIDs','LeakSource'}, ...
     {'double','string','string','string','double','string','double','double', ...
-    'string','double','string','logical','string'});
+    'string','double','string','logical','string','string','string','string'});
 N=cellTable(neuronRows,{'NeuronID','CounterID','InputC_ID','NeuronOutputID','ConversionCount', ...
     'ConversionReactionIDs','ConversionDirections','MetabolitePath','ConversionEquations', ...
     'OutputRemovalReactionID','OutputRemovalDirection','OutputRemovalEquation', ...
@@ -1460,7 +1525,11 @@ entryAudit=cellTable(entryRows,{'CounterID','InputC_ID','DrainMode','FormationRe
     {'double','string','string','string','string','string','string','string','string','string'});
 
     function [found,counts]=scanPaths(entries,candidate)
-        if membraneMode
+        if isempty(entries)
+            found=[];
+            counts=struct('states',0,'stateLimit',false,'candidateLimit',false, ...
+                'entries',0,'unresolved',0,'connectorTests',0,'removalTests',0);
+        elseif membraneMode
             [found,counts]=scanMembraneNeuron(entries,candidate,motif,ctx,cfg,plans);
         else
             [found,counts]=scanNeuron(entries,candidate,motif,ctx,cfg);
@@ -1479,9 +1548,14 @@ entryAudit=cellTable(entryRows,{'CounterID','InputC_ID','DrainMode','FormationRe
         if keep
             counters(end+1)=option;
             cid=numel(counters);
+            drain=option.path(2);
+            drainProducts=sinkSignalProducts(drain,ctx);
+            drainSource="Puniya model";
+            if ismember(drain,ctx.counterDrainOnly),drainSource="Rhea:35847 / UniProt:Q9NYA1";end
             counterRows(end+1,:)={cid,ctx.ids(motif.I),ctx.ids(port),rxText(form,ctx), ...
                 ctx.direction(form),eqText(form,ctx),ctx.scale(form),full(ctx.B(port,form))*ctx.scale(form), ...
-                drainID,drainDirection,drainEq,independent,option.mode};
+                drainID,drainDirection,drainEq,independent,option.mode,"r_cr", ...
+                joinText(ctx.ids(drainProducts),';'),drainSource};
         end
         coverageRows(end+1,:)={cid,ctx.ids(port),counts.states,numel(found), ...
             counts.stateLimit,counts.candidateLimit,option.mode,rxText(form,ctx),drainID,counts.entries,counts.unresolved, ...
@@ -1502,21 +1576,19 @@ entryAudit=cellTable(entryRows,{'CounterID','InputC_ID','DrainMode','FormationRe
             neurons(end+1)=struct('counter',cid,'path',reactionPath,'parts',parts, ...
                 'outputID',planID,'outputRx',outputRx,'seed',seed,'flux',flux,'buffered',buffered, ...
                 'connector',connector);
-            effectiveDrain=drainID;
-            if ~independent,effectiveDrain=rxText(rail.path(1),ctx);end
             [~,~,roles]=labelConversions(rail.trace,"m_Nin_1","m_N","r_N");
             removalProducts=sinkSignalProducts(rail.sink,ctx);
             neuronRows(end+1,:)={numel(neurons),cid,ctx.ids(port),ctx.ids(rail.trace(end)),numel(rail.path), ...
                 rxText(rail.path,ctx),dirText(rail.path,ctx),joinText(ctx.ids(rail.trace),' -> '), ...
-                eqText(rail.path,ctx),sinkID,sinkDir,sinkEq,option.mode,effectiveDrain,planID, ...
-                joinText(ctx.ids(seed),';'),joinText(compose('%.9g',flux),';'), ...
+                eqText(rail.path,ctx),sinkID,sinkDir,sinkEq,option.mode,drainID,planID, ...
+                joinText(ctx.ids(seed),';'),fluxText(flux,';'), ...
                 joinText(roles(1:end-1),';'),roles(end),joinText(ctx.ids(removalProducts),';')};
         end
     end
 end
 
 
-function [entries,audit]=neuronEntries(formation,motif,ctx)
+function [entries,audit]=neuronEntries(formation,motif,ctx,entryReactionID,entryProduct)
 port=formation.output;
 pool=union(motif.parts,formation.parts);
 used=[motif.rx;ctx.rx(formation.path(:))];
@@ -1526,17 +1598,17 @@ for o=reshape(find(ctx.A(port,:)-ctx.B(port,:)>1e-8),1,[])
     shared=setdiff(intersect(ctx.parts{o},pool),port);
     products=setdiff(ctx.oneOut{o},port);
     status="eligible_entry";
-    if ismember(ctx.rx(o),used),status="reaction_reused";
+    if ctx.model.nativeID(ctx.rx(o))~=entryReactionID,status="different_from_configured_r_Nf";
+    elseif ~ctx.known(o),status="gross_unknown";
+    elseif ismember(ctx.rx(o),used),status="reaction_reused";
     elseif ~isempty(shared),status="additional_metabolite_overlap";
     elseif ~ctx.hasEC(o),status="EC_unresolved";
     elseif ~ismember(port,ctx.oneIn{o}),status="not_single_C_consumption";
-    elseif isempty(products),status="no_primitive_signal_product";
+    elseif ~ismember(entryProduct,products),status="does_not_produce_configured_m_Nf";
     elseif ~controlsOK(ctx.rx([formation.path o]),ctx),status="EC_or_gene_conflict";
     else
-        for next=reshape(products,1,[])
-            entries(end+1)=struct('path',o,'trace',[port next], ...
-                'parts',ctx.parts{o},'auditRow',size(audit,1)+1); %#ok<AGROW>
-        end
+        entries(end+1)=struct('path',o,'trace',[port entryProduct], ...
+            'parts',ctx.parts{o},'auditRow',size(audit,1)+1); %#ok<AGROW>
     end
     audit(end+1,:)={rxText(o,ctx),eqText(o,ctx),joinText(ctx.ids(products),';'), ...
         joinText(ctx.ids(shared),';'),status}; %#ok<AGROW>
@@ -1551,7 +1623,7 @@ keep=true(1,numel(entries));
 for k=1:numel(entries)
     o=entries(k).path;row=entries(k).auditRow;
     shared=setdiff(intersect(ctx.parts{o},ctx.parts{leak}),port);
-    if ctx.rx(o)==ctx.rx(leak)
+    if ctx.model.nativeID(ctx.rx(o))==ctx.model.nativeID(ctx.rx(leak))
         audit{row,5}="reserved_as_independent_drain";keep(k)=false;
     elseif ~isempty(shared)
         audit{row,4}=joinText(ctx.ids(shared),';');
@@ -2073,6 +2145,12 @@ end
 
 
 
+function s = fluxText(values,delimiter)
+% MATLAB compose requires a full numeric array.
+s=joinText(compose('%.9g',full(values(:))),delimiter);
+end
+
+
 function s = joinText(values,delimiter)
 % Guarantee a scalar empty string for zero-row joins (including empty tables).
 values=string(values);values=values(~ismissing(values));
@@ -2382,7 +2460,7 @@ report(fid,['  Module net equation: ' char(step2NamedSide(max(-path.net,0),r)+" 
 for j=1:numel(path.path)
     number=string(j);if padded,number=compose('%02d',j);end
     role=prefix+"_"+number;
-    report(fid,sprintf('  %s module flux multiplier: %.9g',role,path.flux(j)));
+    report(fid,sprintf('  %s module flux multiplier: %.9g',role,full(path.flux(j))));
     printReportPath(fid,path.path(j),role,ctx,r);
 end
 end
@@ -2410,6 +2488,11 @@ end
 if model.nativeID(j)=="BBOX1_CURATED"
     ec="1.14.11.1";source="Curated BBOX1 reaction";
     reference="https://iubmb.qmul.ac.uk/enzyme/EC1/14/11/1.html";
+    return;
+end
+if model.nativeID(j)=="SPHK1_COUNTER_CURATED"
+    ec="2.7.1.91";source="Curated human SPHK1 (UniProt Q9NYA1)";
+    reference="https://www.rhea-db.org/rhea/35847";
     return;
 end
 ec=joinText(ctx.codes{j},'; ');source="";reference="";
@@ -2443,6 +2526,7 @@ end
 function G=buildInterfaceGraph(ctx,domain)
 rows=cell(numel(ctx.rx),1);
 if nargin<2,domain=true(size(ctx.known));end
+domain(ctx.counterDrainOnly)=false;
 for o=reshape(find(ctx.known&domain),1,[])
     net=ctx.B(:,o)-ctx.A(:,o);
     from=find(net<-1e-8&~ctx.currency);to=find(net>1e-8&~ctx.currency);
@@ -2795,7 +2879,8 @@ insideRate=net(t.inner)/(a(t.inner)-b(t.inner));
 outsideRate=insideRate*(b(t.outer)-a(t.outer));
 A=[ctx.A(:,tail) a ctx.A(:,plan.path)];
 B=[ctx.B(:,tail) b ctx.B(:,plan.path)];
-weights=[flux(:);insideRate;plan.flux(:)*outsideRate];
+% Rates indexed from sparse stoichiometry can be sparse scalars.
+weights=full([flux(:);insideRate;plan.flux(:)*outsideRate]);
 total=(B-A)*weights;
 if any(weights<=0)||abs(total(start)+1)>1e-8||abs(total(t.inner))>1e-8 ...
         ||abs(total(t.outer))>1e-8||total(plan.target)<=1e-8,return;end
@@ -2997,7 +3082,7 @@ for k=1:numel(routes)
     if allowTargetOverlap,otherOverlap=setdiff(otherOverlap,a.target);end
     rows(k,:)={k,role,ctx.ids(a.start),ctx.ids(a.target),numel(a.flux), ...
         joinText(ctx.ids(a.trace),' -> '),ids,directions, ...
-        joinText(compose('%.9g',a.flux),';'),equation(max(-a.net,0),max(a.net,0),ctx.model), ...
+        fluxText(a.flux,';'),equation(max(-a.net,0),max(a.net,0),ctx.model), ...
         joinText(ctx.ids(cof),';'),joinText(ctx.ids(a.overlap),';'),isempty(otherOverlap)};
 end
 T=cellTable(rows,{'RouteID','Block','FromID','ToID','ReactionCount','ConnectorTrace', ...
